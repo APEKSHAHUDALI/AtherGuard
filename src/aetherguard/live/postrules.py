@@ -364,7 +364,7 @@ def previous_rain_ok(live_dir: Path, day: date, days: int, rules: PostRules) -> 
     days = max(days, 0)
     for k in range(1, days + 1):
         path = Path(live_dir) / (day - timedelta(days=k)).isoformat() / "features_D0.parquet"
-        if not path.is_file():
+        if not path.is_file() or not (path.parent / "run.json").is_file():      # finished days only, as previous_state
             break
         frame = pd.read_parquet(path, columns=columns)
         frames.append(frame[["cell_id", "date"]].assign(rain_ok=rain_ok(frame, rules)))

@@ -639,11 +639,12 @@ def cap_to_degraded(alerts: pd.DataFrame, config: AlertConfig, cause: str) -> pd
 
 
 def previous_state(live_dir: Path, day: date, days: int) -> pd.DataFrame:
-    """(cell_id, date, raw_level, risk) of the live alert tables of the consecutive days before `day`."""
+    """(cell_id, date, raw_level, risk) of the live alert tables of the consecutive days before `day`. A day counts only
+    once it finished (its run.json exists): a run that stopped after writing alerts.parquet is no state to continue."""
     frames = []
     for k in range(1, days + 1):
         path = live_dir / (day - timedelta(days=k)).isoformat() / "alerts.parquet"
-        if not path.is_file():
+        if not path.is_file() or not (path.parent / "run.json").is_file():
             break
         frames.append(pd.read_parquet(path, columns=["cell_id", "date", "raw_level", "risk"]))
     return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame(

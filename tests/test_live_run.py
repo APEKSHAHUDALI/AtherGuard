@@ -509,8 +509,30 @@ def test_hysteresis_history_ignores_later_days_and_stops_at_a_gap(tmp_path):
         folder.mkdir(parents=True)
         pd.DataFrame({"cell_id": [1], "date": pd.Timestamp(H.DAY - timedelta(days=offset)), "raw_level": np.int8(level),
                       "risk": 0.9}).to_parquet(folder / "alerts.parquet", index=False)
+        (folder / "run.json").write_text("{}", encoding="utf-8")                         # a finished day
     history = live_run.previous_state(live_root, H.DAY, 30)
     assert list(history["date"]) == [pd.Timestamp(H.DAY - timedelta(days=1))]        # day D-2 is missing: the chain ends
+
+
+def test_a_day_that_stopped_before_its_run_json_is_no_history(tmp_path):
+    from aetherguard.live import audit
+    from aetherguard.live import postrules as pr
+    live_root = tmp_path / "live"
+    previous = H.DAY - timedelta(days=1)
+    folder = live_root / previous.isoformat()
+    folder.mkdir(parents=True)
+    pd.DataFrame({"cell_id": [1], "date": pd.Timestamp(previous), "raw_level": np.int8(3), "level": np.int8(3),
+                  "risk": 0.9}).to_parquet(folder / "alerts.parquet", index=False)
+    pd.DataFrame({"cell_id": [1], "date": pd.Timestamp(previous), "irain_acc_3": [9.0],
+                  "irain_acc_7": [9.0]}).to_parquet(folder / "features_D0.parquet")
+    from test_live_postrules import RULES as rules
+    assert live_run.previous_state(live_root, H.DAY, 30).empty                       # alerts written, run.json never
+    assert pr.previous_rain_ok(live_root, H.DAY, 30, rules).empty
+    assert audit.previous_alerts(live_root, H.DAY, 30) == []
+    (folder / "run.json").write_text("{}", encoding="utf-8")                          # once the day finished it counts
+    assert len(live_run.previous_state(live_root, H.DAY, 30)) == 1
+    assert len(pr.previous_rain_ok(live_root, H.DAY, 30, rules)) == 1
+    assert len(audit.previous_alerts(live_root, H.DAY, 30)) == 1
 
 
 def test_a_cell_without_a_score_keeps_its_level(tmp_path):
@@ -730,6 +752,7 @@ def test_hysteresis_history_uses_each_cells_region_thresholds(tmp_path):
     # the himalaya Watch (0.4); it is also below 0.8 x 0.6 = 0.48, so only the first of the two quiet days has passed
     pd.DataFrame({"cell_id": [kathmandu], "date": pd.Timestamp(previous), "raw_level": np.int8(2), "risk": 0.7}
                  ).to_parquet(folder / "alerts.parquet", index=False)
+    (folder / "run.json").write_text("{}", encoding="utf-8")                             # a finished day
     live_run.run_day(H.DAY, cfg, deps=H.make_deps(model=flat_risk_model(), thresholds=None))
     row = alerts_of(cfg).set_index("cell_id").loc[kathmandu]
     assert row["raw_level"] == 0 and row["level"] == 2 and "hysteresis_hold" in row["reason_codes"]

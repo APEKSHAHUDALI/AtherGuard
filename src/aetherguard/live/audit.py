@@ -349,7 +349,7 @@ def previous_alerts(live_dir: Path, day: date, days: int) -> list[pd.DataFrame]:
     out = []
     for k in range(1, days + 1):
         path = Path(live_dir) / (day - timedelta(days=k)).isoformat() / "alerts.parquet"
-        if not path.is_file():
+        if not path.is_file() or not (path.parent / "run.json").is_file():      # finished days only, as the run reads them
             break
         names = pq.read_schema(path).names
         frame = pd.read_parquet(path, columns=["cell_id", "risk", "level" if "level" in names else "raw_level"])

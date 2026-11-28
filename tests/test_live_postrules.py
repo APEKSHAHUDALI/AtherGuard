@@ -202,6 +202,7 @@ def test_previous_rain_ok_reads_the_stored_features_of_consecutive_days(tmp_path
         folder.mkdir()
         pd.DataFrame({"cell_id": [1], "date": pd.to_datetime([day]), "irain_acc_3": [acc3],
                       "irain_acc_7": [acc3]}).to_parquet(folder / "features_D0.parquet")
+        (folder / "run.json").write_text("{}", encoding="utf-8")                         # a finished day
     out = pr.previous_rain_ok(tmp_path, date(2024, 7, 3), 5, RULES)
     assert out["rain_ok"].tolist() == [True, False] and len(out) == 2
     assert pr.previous_rain_ok(tmp_path, date(2024, 7, 10), 5, RULES).empty
