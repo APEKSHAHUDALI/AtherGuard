@@ -627,7 +627,10 @@ class ImdRealtimeSource:
                 continue
             try:
                 grid = self._get(day, ctx)
-            except (requests.RequestException, ValueError, OSError) as exc:
+            except ValueError as exc:            # this day's file is not a grid: skip it, the newer days may be fine
+                problem = describe_error(exc)
+                continue
+            except (requests.RequestException, OSError) as exc:      # the transport failed: stop asking
                 problem = describe_error(exc)
                 break
             if grid is not None:

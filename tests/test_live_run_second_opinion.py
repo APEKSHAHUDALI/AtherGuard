@@ -66,6 +66,18 @@ def test_imd_later_than_its_latency_degrades_every_cell_and_says_why(tmp_path):
     assert "`imd_rt`" in failed and "later than its declared latency" in failed
 
 
+def test_a_damaged_older_imd_file_does_not_hide_the_newer_days(tmp_path):
+    oldest = H.DAY - timedelta(days=3)
+
+    def post(day, timeout):
+        if day == oldest:
+            return b"<html>server error</html>"                 # answered, but not a grid
+        return None if day > D1 else H.imd_grid_bytes()
+    cfg, summary, alerts, features, text = run_with_imd(tmp_path, post)
+    assert not alerts["confidence_causes"].str.contains("imd_missing").any()
+    assert (alerts["confidence"] == "High").any()
+
+
 def test_no_imd_at_all_is_missing(tmp_path):
     cfg, summary, alerts, _, _ = run_with_imd(tmp_path, imd_until(None))
     assert (alerts["confidence"] == "Degraded").all() and alerts["confidence_causes"].str.contains("imd_missing").all()
