@@ -60,6 +60,7 @@ from ..hazard.jsonio import dump_json
 from . import audit_geo, audit_math, audit_rescore
 from . import postrules as pr
 from .sources import project_path
+from . import year_round
 
 CHECKS = ("interval", "level", "rain_rule", "blind_hold", "confidence", "forecast_confidence", "certainty", "per_100k",
           "lead0_table", "probability", "dates", "rain_math", "rain_chain", "reproducible", "shap", "grid", "land",
@@ -495,6 +496,10 @@ class AuditContext:
             except (OSError, ValueError, KeyError):
                 continue
             setattr(out, loader, lambda path=path: hm.HazardModel.load(path))
+        record = summary.get(year_round.KEY)
+        if out.alert_config is not None and year_round.lead0_config(out.alert_config, record) is not out.alert_config:
+            out.alert_config = audit_rescore.ByLead(out.alert_config,
+                                                    {0: year_round.lead0_config(out.alert_config, record)})
         return out
 
 

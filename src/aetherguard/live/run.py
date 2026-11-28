@@ -95,6 +95,7 @@ from . import postrules as pr
 from .sources import (PERSIST, SOURCE_NAMES, GfsData, GhcnData, ImergSource, LiveRainView, SourceStatus, default_sources,
                       fetch_all, freshness_record, imd_due_day, local_tz, make_context, project_path, resolve_day,
                       source_state, write_json_atomic)
+from . import year_round as yr
 
 log = logging.getLogger("aetherguard.live")
 
@@ -1147,8 +1148,10 @@ def run_day(day: date, cfg: dict, force: bool = False, backtest: bool = False, d
         for position, contribution in zip(np.flatnonzero(~unscorable), model.contributions(scorable_rows)):
             contributions[position] = contribution
     stations = gauges.meta if (gauges is not None and station_outputs is not None) else None
+    year_round = yr.day_record(yr.load(cfg), day)      # the adopted per-season treatment of lead 0 (live.year_round)
     engine_table = run_alerts(alert_input, scores, station_outputs, stations=stations, thresholds=thresholds,
-                              config=alert_config, contributions=contributions, hysteresis=False)
+                              config=yr.lead0_config(alert_config, year_round), contributions=contributions,
+                              hysteresis=False)
     persisted_tail = inputs["D"]["utc_day_0.125"] == PERSIST
     if persisted_tail:
         engine_table = cap_to_degraded(engine_table, alert_config, CAUSE_NOWCAST_TAIL)
@@ -1229,6 +1232,7 @@ def run_day(day: date, cfg: dict, force: bool = False, backtest: bool = False, d
                                sensors, None if sensors is not None else
                                f"No gauge table for {day.isoformat()}: {integrity['reason']}.")
     summary["replay"] = {"set": cfg["replay_set"], "dates": len(entry["dates"])}
+    summary["year_round"] = year_round
     report_path = project_path(cfg["report_dir"]) / f"{day.isoformat()}.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     top_ids = [c["cell_id"] for info in summary["leads"].values() if info["published"] for c in info["top_cells"]]

@@ -38,6 +38,12 @@ season_of_validity:                  # live.season: a lead dated outside these m
   months: [6, 7, 8, 9]               # `outside_validated_season` (run.json and bulletin); the post-model rules and alert
   source: reports/phase8_season_validity.md   # parameters were derived on June-September only
 
+year_round:                          # live.year_round: the adopted per-season treatment of lead 0 (reports/phase8_year_round.md):
+  enabled: true                      # October-December without the uncertain_high raise to Watch; thresholds, June-September
+                                     # and January-May unchanged. false: today's chain in every month.
+  levels: data/processed/alerts/year_round/levels_year_round.json   # frozen; its sha256 must equal the criterion's
+  criterion: reports/phase8_year_round.json   # heldout_criterion.treatment_document_sha256 and heldout.decision.adopt
+
 hysteresis_history_days: 30         # previous days of the live state fed to the level hysteresis (consecutive days only)
 top_cells: 20                        # cells per lead listed in the bulletin
 
