@@ -207,6 +207,22 @@ def test_a_static_only_lead_model_needs_no_intensity_window(tmp_path):
     assert summary["audit"]["total_violations"] == 0, summary["audit"]
 
 
+def test_a_missing_lead_0_intensity_day_still_scores_the_leads_with_a_static_only_model(tmp_path):
+    from test_live_run_intensity import STATIC, static_table
+    cfg = H.make_cfg(tmp_path)
+    root = tmp_path / "imerg_intensity"
+    write_late_days(root, lead0_days())
+    imerg_hh._day_path(root, ii.RUN, lead0_days()[0]).unlink()
+    deps = H.make_deps(model=intensity_model(), forecast_model=static_only_model(), incumbent_model=H.tiny_model(),
+                       incumbent_thresholds=H.THRESHOLDS, forecast_thresholds=H.THRESHOLDS, static_table=static_table(),
+                       intensity_root=root, intensity_fetch=lambda run, days, root: {})
+    summary = live_run.run_day(H.DAY, cfg, deps=deps)
+    assert summary["model"]["n_columns"] == len(H.MODEL_COLUMNS)                          # lead 0: the incumbent
+    assert summary["forecast_model"]["n_columns"] == len(H.MODEL_COLUMNS) + len(STATIC)   # the leads keep v4-static
+    assert summary["lead_intensity"]["used"] is True
+    assert summary["audit"]["total_violations"] == 0, summary["audit"]
+
+
 def frozen_config(tmp_path, model, name: str):
     """`model` saved and frozen as data/processed/hazard/<name> of the (isolated) data root; its config in tmp_path."""
     from aetherguard.config import data_root

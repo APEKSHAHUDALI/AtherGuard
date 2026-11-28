@@ -1093,7 +1093,7 @@ def run_day(day: date, cfg: dict, force: bool = False, backtest: bool = False, d
         irain = pd.concat([irain, *extras], axis=1)
     lead_extras, lead_status = None, {"used": False, "reason": "the forecast-lead model reads no rain-intensity input"}
     if reads_lead0_inputs(forecast_model):
-        if lead0_why is not None:
+        if lead0_why is not None and uses_intensity(forecast_model):   # a static-only lead model reads no Late window
             lead_status = {"used": False, "reason": f"lead 0's intensity or static inputs are missing ({lead0_why})"}
         else:
             lead_extras, lead_status = lead_inputs(day, cfg, deps, cells, forecast_model, gfs)
