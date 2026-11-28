@@ -59,3 +59,7 @@ Git Bash on Windows, Python 3.13, virtual environment in `.venv`. The `.ps1` scr
 - Looking at held-out data, replacing a frozen artifact, or changing the operating point or alert thresholds.
 - Starting work on worldwide coverage (Stage B).
 - Stopping or changing the scheduled daily run or the dashboard task.
+
+## EGM
+
+EGM artifact directory: docs/egm
