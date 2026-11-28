@@ -236,16 +236,18 @@ def gate_day(setup: GateSetup, issue_day: date, lead: int) -> dict | None:
 
 def gate_cached(holder: dict, issue_day: date, lead: int) -> dict | None:
     path = e1_cache() / f"{issue_day.isoformat()}_L{lead}.npz"
+    digest = json.dumps(model_digests(), sort_keys=True)       # a day is reused only for the model files that scored it
     if path.is_file():
         with np.load(path, allow_pickle=False) as data:
-            return {"source": str(data["source"]),
-                    **{(n, "v4"): (data[f"{n}|conf"], data[f"{n}|f"], data[f"{n}|r"]) for n in E1_CANDIDATES}}
+            if "model_sha256" in data.files and str(data["model_sha256"]) == digest:
+                return {"source": str(data["source"]),
+                        **{(n, "v4"): (data[f"{n}|conf"], data[f"{n}|f"], data[f"{n}|r"]) for n in E1_CANDIDATES}}
     if "setup" not in holder:
         holder["setup"] = GateSetup()
     got = gate_day(holder["setup"], issue_day, lead)
     if got is None:
         return None
-    arrays = {"source": np.array(got["source"])}
+    arrays = {"source": np.array(got["source"]), "model_sha256": np.array(digest)}
     for n in E1_CANDIDATES:
         arrays[f"{n}|conf"], arrays[f"{n}|f"], arrays[f"{n}|r"] = got[(n, "v4")]
     path.parent.mkdir(parents=True, exist_ok=True)

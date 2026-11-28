@@ -125,3 +125,23 @@ def test_no_look_when_the_gate_failed(panels):
     with pytest.raises(ValueError, match="gate failed"):
         l5.run_heldout(say=lambda *_: None)
     assert not (panels / f"{l5.RESULT}.started").exists()
+
+
+def test_a_gate_cache_day_scored_with_other_model_files_is_scored_again(tmp_path, monkeypatch):
+    digests, scored = {"model.txt": "old"}, []
+    monkeypatch.setattr(l5, "e1_cache", lambda: tmp_path / "cache")
+    monkeypatch.setattr(l5, "model_digests", lambda: dict(digests))
+    monkeypatch.setattr(l5, "GateSetup", lambda: object())
+
+    def gate_day(setup, issue_day, lead):
+        scored.append(issue_day)
+        part = (np.zeros((4, 4), dtype=np.int64), np.zeros(2, np.float32), np.zeros(2, np.float32))
+        return {"source": "gfs", **{(n, "v4"): part for n in l5.E1_CANDIDATES}}
+    monkeypatch.setattr(l5, "gate_day", gate_day)
+    day = pd.Timestamp("2023-07-20").date()
+    l5.gate_cached({}, day, 2)
+    l5.gate_cached({}, day, 2)
+    assert len(scored) == 1                                    # same model files: the cached day is reused
+    digests["model.txt"] = "new"
+    l5.gate_cached({}, day, 2)
+    assert len(scored) == 2                                    # other model files: scored again, not reused
