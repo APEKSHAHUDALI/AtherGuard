@@ -96,7 +96,7 @@ def test_package_imports_and_has_version():
 
 Run:
 ```bash
-cd /c/Users/sujan/AtherGuard
+cd ~/AtherGuard
 py -3.13 -m venv .venv
 .venv/Scripts/python -m pip install --upgrade pip
 .venv/Scripts/python -m pip install pytest pyyaml

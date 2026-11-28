@@ -13,7 +13,7 @@ import sys
 from datetime import date, timedelta
 from pathlib import Path
 
-REAL = Path(r"C:\Users\sujan\AtherGuard")
+REAL = Path.home() / (r"AtherGuard")
 STUDY = "data/processed/lead_intensity"
 LEAD_INTENSITY = {"maps_file": f"{STUDY}/intensity_maps.json", "late_root": f"{STUDY}/imerg_hh", "early_root": f"{STUDY}/imerg_hh"}
 

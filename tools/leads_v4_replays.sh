@@ -1,14 +1,14 @@
 #!/bin/bash
 # W7 E2 replays under logs/HEAVY.lock (waits for the lock and outside 10:40-11:45 IST), one set after another; resumable.
 #   FIRST=2026-10-14 LAST=2026-11-14 SETS="c a b" bash tools/leads_v4_replays.sh
-# Log: logs/leads_v4_replays.log (per set: <out>/<set>.log). Output: C:\Users\sujan\AtherGuard-backups\scratch\leads-v4\replays
-WT=/c/Users/sujan/AtherGuard-wt-leads
-PY=/c/Users/sujan/AtherGuard/.venv/Scripts/python.exe
-OUT=${OUT:-/c/Users/sujan/AtherGuard-backups/scratch/leads-v4/replays}
-LOCK=/c/Users/sujan/AtherGuard/logs/HEAVY.lock
-LOG=/c/Users/sujan/AtherGuard/logs/leads_v4_replays.log
+# Log: logs/leads_v4_replays.log (per set: <out>/<set>.log). Output: %USERPROFILE%\AtherGuard-backups\scratch\leads-v4\replays
+WT=$HOME/AtherGuard-wt-leads
+PY=$HOME/AtherGuard/.venv/Scripts/python.exe
+OUT=${OUT:-$HOME/AtherGuard-backups/scratch/leads-v4/replays}
+LOCK=$HOME/AtherGuard/logs/HEAVY.lock
+LOG=$HOME/AtherGuard/logs/leads_v4_replays.log
 FIRST=${FIRST:-2026-10-14}; LAST=${LAST:-2026-11-14}
-export PYTHONPATH=$WT/src AETHERGUARD_DATA_DIR='C:\Users\sujan\AtherGuard\data'
+export PYTHONPATH=$WT/src AETHERGUARD_DATA_DIR='%USERPROFILE%\AtherGuard\data'
 mkdir -p "$OUT"
 cd "$WT"
 for set in ${SETS:-c a b}; do
