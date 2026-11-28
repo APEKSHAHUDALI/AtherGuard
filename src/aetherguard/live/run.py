@@ -1079,7 +1079,8 @@ def run_day(day: date, cfg: dict, force: bool = False, backtest: bool = False, d
         extras.append(ground)
     lead0_why = None
     if any(extra is None for extra in extras):       # an input lead 0's own model needs is missing: the leads' model scores it
-        lead0_why = next(s["reason"] for s in (intensity, static) if s and s.get("reason") and not s["used"])
+        needed = ([intensity] if uses_intensity(model) else []) + ([static] if static is not None else [])
+        lead0_why = next(s["reason"] for s in needed if s.get("reason") and not s["used"])
         if reads_lead0_inputs(forecast_model):       # the leads' model needs the same days: both go to the incumbent
             model, thresholds = incumbent, incumbent_thresholds
             lead0 = {"key": "model_config", "handed": deps.incumbent_model is not None or forecast_handed}

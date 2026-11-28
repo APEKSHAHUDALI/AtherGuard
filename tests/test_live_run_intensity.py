@@ -260,6 +260,14 @@ def test_a_missing_static_table_scores_lead_0_with_the_forecast_model(tmp_path, 
     assert "forecast_model" not in summary and summary["model"]["n_columns"] == len(H.MODEL_COLUMNS)
 
 
+def test_a_static_only_lead_0_model_reports_the_missing_static_table_as_its_reason(tmp_path, isolated_data_root):
+    from test_live_run_leads_v4 import static_only_model
+    cfg = H.make_cfg(tmp_path)
+    summary = live_run.run_day(H.DAY, cfg, deps=split_deps(tmp_path, model=static_only_model()))
+    assert summary["static"]["used"] is False
+    assert "static table unavailable" in summary["intensity"]["fallback_reason"]     # not "reads no rain-intensity input"
+
+
 def test_a_model_with_static_inputs_is_never_the_forecast_lead_model(tmp_path):
     with pytest.raises(live_run.LiveRunError, match="static inputs, which only lead 0 joins"):
         live_run.run_day(H.DAY, H.make_cfg(tmp_path), deps=H.make_deps(model=H.tiny_model(), forecast_model=static_model()))
