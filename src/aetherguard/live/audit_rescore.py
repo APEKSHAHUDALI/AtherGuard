@@ -22,6 +22,7 @@ same model reproduces them:
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
@@ -88,11 +89,25 @@ def check_reproducible(model, table: pd.DataFrame, features: pd.DataFrame, lead:
     return {"factors": factors, "rows_scored": int(mask.sum()), "scorable": mask, "raw": scores, "features": features}
 
 
+@dataclass(frozen=True)
+class ByLead:
+    """The run's AlertConfig with another one for some leads (lead 0 on a day the year-round treatment switches
+    `uncertain_high` off, `live.year_round`): the audit tests each lead against the configuration that published it."""
+    default: object
+    leads: dict
+
+    def of(self, lead: int):
+        return self.leads.get(int(lead), self.default)
+
+
 def check_uncertain(model, table: pd.DataFrame, features: pd.DataFrame, raw: pd.DataFrame, scorable: np.ndarray, lead: int,
                     thresholds, alert_config, rules: pr.PostRules, factors: tuple[float, float] | None, found) -> None:
     """`uncertain_high` of a published table against the rules' bound recomputed from the re-scored unwidened interval (module
-    doc). `raw` is `rescore_table` of `features` (rows aligned with `table`), `factors` the lead's (lo, hi) widening."""
+    doc). `raw` is `rescore_table` of `features` (rows aligned with `table`), `factors` the lead's (lo, hi) widening;
+    `alert_config` may be a `ByLead`."""
     from .run import with_uncertain_bound
+    if isinstance(alert_config, ByLead):
+        alert_config = alert_config.of(lead)
     rows = features[scorable]
     scored = raw.loc[scorable, [c for c in raw.columns if c in ("risk", "risk_lo", "risk_hi")]].copy()
     risk = scored["risk"].to_numpy(dtype=np.float64)
