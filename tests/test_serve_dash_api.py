@@ -1356,3 +1356,10 @@ def test_a_forecast_cell_carries_the_thresholds_of_its_region_in_the_run(client,
     write_run_model(tmp_path, RUN_DAY, thresholds=POOLED, thresholds_by_region=BY_REGION)
     body = forecast_cell(client, 2).json()
     assert (body["thresholds_region"], body["thresholds"]["emergency"]) == ("western_ghats", 2.56e-5)
+
+
+def test_an_sse_event_with_a_nan_is_still_strict_json():
+    text = dash_api._event("sources", {"age_hours": float("nan"), "nested": [float("inf"), 1.5]})
+    payload = text.split("data: ", 1)[1].strip()
+    assert json.loads(payload, parse_constant=lambda name: pytest.fail(f"non-JSON token {name}")) == \
+        {"age_hours": None, "nested": [None, 1.5]}

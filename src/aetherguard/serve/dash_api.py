@@ -52,7 +52,7 @@ from ..config import PROJECT_ROOT, data_root, load_config_file
 from ..grid import CELL_DEG
 from . import places as pl
 from . import terrain_grid as tg
-from .jsonsafe import NullNaNJSONResponse
+from .jsonsafe import NullNaNJSONResponse, finite_or_none
 
 LIVE_SET = "live"
 DATE_PATTERN = r"^\d{4}-\d{2}-\d{2}$"
@@ -830,7 +830,7 @@ def _snapshot(store: ReplayStore, live_dir: Path) -> tuple[tuple, tuple, tuple |
 
 
 def _event(name: str, data: dict) -> str:
-    return f"event: {name}\ndata: {json.dumps(data)}\n\n"
+    return f"event: {name}\ndata: {json.dumps(finite_or_none(data), allow_nan=False)}\n\n"   # strict JSON, as the HTTP routes
 
 
 async def event_stream(store: ReplayStore, config: DashConfig) -> AsyncIterator[str]:
