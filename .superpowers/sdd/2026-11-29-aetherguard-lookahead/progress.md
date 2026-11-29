@@ -21,3 +21,7 @@ is computed (held-out rows are counted, never scored against outcomes).
   causal_flags leaves usable); 113 of 409,064 development rows and 55 of 553,253 rows from 2018 on change (causal_proxy).
   The recomputed production integ_ columns equal the frozen files; the derivation reproduces alert_config_v3.json.
   Tests: tests/test_integrity_lookahead_measure.py (5) and tests/test_integrity_hazard_features.py pass.
+- 2026-11-29 Full suite submitted to the job runner as lookahead-fullsuite (light, attempts 1), cwd the worktree, env
+  PYTHONPATH=<worktree>/src and AETHERGUARD_DATA_DIR=<main tree>/data, command:
+  `python -m pytest -q -W error -p no:cacheprovider --deselect tests/test_splits_freeze.py::test_manifest_events_path_is_project_relative_when_inside_the_project --deselect tests/test_serve_dash_api.py::test_display_path_hides_the_machine_location`
+  (the two deselects only see the data junction). Log: ~/AetherGuard-Project/ops/jobs/logs/lookahead-fullsuite.log.
