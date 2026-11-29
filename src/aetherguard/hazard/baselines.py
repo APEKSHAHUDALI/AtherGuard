@@ -91,7 +91,9 @@ class LhasaStyle:
 
     def susceptibility(self, frame: pd.DataFrame) -> np.ndarray:
         _require(frame, ["stat_slope_mean"])
-        return np.searchsorted(self.edges, frame["stat_slope_mean"].to_numpy(np.float64), side="right") + 1.0
+        slope = frame["stat_slope_mean"].to_numpy(np.float64)
+        classes = np.searchsorted(self.edges, slope, side="right") + 1.0
+        return np.where(np.isnan(slope), np.nan, classes)     # searchsorted ranks NaN above every edge: no class instead
 
     def score(self, frame: pd.DataFrame) -> np.ndarray:
         _require(frame, ["rain_acc3_vs_clim"])

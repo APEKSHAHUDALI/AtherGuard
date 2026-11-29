@@ -63,6 +63,14 @@ def test_lhasa_score_and_rule_on_crafted_rows():
     np.testing.assert_array_equal(model.rule_alert(frame), [False, True, True, False, True])
 
 
+def test_lhasa_a_missing_slope_never_alerts():
+    model = b.LhasaStyle()
+    model.edges = np.array([5.0, 10.0, 20.0, 30.0])
+    frame = _rows(stat_slope_mean=[np.nan, 40], rain_acc3_vs_clim=[5.0, 5.0])
+    np.testing.assert_allclose(model.score(frame), [-np.inf, 5 * 5.0])       # not class 5 (searchsorted puts NaN last)
+    np.testing.assert_array_equal(model.rule_alert(frame), [False, True])
+
+
 def test_logistic_baseline_imputes_scores_and_ranks_positives_higher():
     train = _train()
     train.loc[train.index[::7], "rain_acc3_vs_clim"] = np.nan
