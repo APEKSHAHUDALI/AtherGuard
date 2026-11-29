@@ -15,3 +15,9 @@ is computed (held-out rows are counted, never scored against outcomes).
 - 2026-11-29 v4 has no integ_ input: the feature_names of data/processed/hazard/v4/models/v4/model.txt, model_v4_live
   and its 20 ensemble members list 41 inputs and none starts with integ_ (configs/hazard_v3.yaml lists integ_ columns as
   meta_columns, never inputs). The integ_ columns reach the alert engine (alerts/confidence.py, alerts/engine.py).
+- 2026-11-29 Measurement done: `python -m aetherguard.integrity.lookahead_measure` (about 1 minute, foreground) wrote
+  data/processed/integrity/lookahead_measure/lookahead_result.json and reports/phase9_integrity_lookahead.{json,md}.
+  252 station-days rest on a later day (240 weight 0.001, 7 rule S retentions, 1 model-flagged, 4 confirmed days that
+  causal_flags leaves usable); 113 of 409,064 development rows and 55 of 553,253 rows from 2018 on change (causal_proxy).
+  The recomputed production integ_ columns equal the frozen files; the derivation reproduces alert_config_v3.json.
+  Tests: tests/test_integrity_lookahead_measure.py (5) and tests/test_integrity_hazard_features.py pass.
