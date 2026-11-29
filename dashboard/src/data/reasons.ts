@@ -30,6 +30,10 @@ export const CONFIDENCE_CAUSES: Readonly<Record<string, CodeText>> = {
     label: 'Rain sources disagree',
     detail: 'The IMD and satellite 3-day totals differ by more than the range seen in development.',
   },
+  sources_unverified: {
+    label: 'Rain sources not comparable',
+    detail: 'Both rain sources have today\'s value, but a day of the 3-day window is missing, so they could not be checked against each other.',
+  },
   stations_flagged_nearby: {
     label: 'Gauges flagged nearby',
     detail: 'A rain gauge within 100 km was flagged by the integrity checks in the last 7 days.',

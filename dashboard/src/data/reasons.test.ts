@@ -19,6 +19,7 @@ const BACKEND_CAUSES = [
   'imd_missing',
   'chirps_missing',
   'sources_disagree',
+  'sources_unverified',
   'stations_flagged_nearby',
   'station_out_of_distribution',
   'all_nearby_stations_untrusted',
