@@ -227,3 +227,12 @@ def test_the_real_report_has_no_missing_paths_and_no_absolute_paths():
     assert payload["missing_paths"] == []
     assert not re.search(r"[A-Za-z]:[\\/]", text)
     assert figures_match_sources(PROJECT_ROOT, payload) > 100
+
+
+def test_sanitize_keeps_urls_and_hides_drive_paths(tmp_path):
+    text = (f"see https://open-meteo.com/en/pricing and http://x.org/a; data at {tmp_path}/data/x.json; "
+            r"other D:\work\file.csv or e:/scratch/y")
+    out = src.sanitize(text, tmp_path)
+    assert "https://open-meteo.com/en/pricing" in out and "http://x.org/a" in out
+    assert "data/x.json" in out and str(tmp_path) not in out
+    assert "<path>/work" in out and "<path>/scratch" in out

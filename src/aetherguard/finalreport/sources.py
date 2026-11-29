@@ -9,7 +9,7 @@ from pathlib import Path
 from ..manifest import sha256_file
 
 MISSING = object()
-_DRIVE = re.compile(r"[A-Za-z]:[\\/]")
+_DRIVE = re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/](?!/)")      # a drive letter alone, never the s:// of https://
 
 
 def get(data, path: str, default=MISSING):
