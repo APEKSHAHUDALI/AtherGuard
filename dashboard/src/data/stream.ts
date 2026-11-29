@@ -137,6 +137,7 @@ export function connectStream(queryClient: QueryClient, options: StreamOptions =
         void queryClient.invalidateQueries({ queryKey: ['rain'] })
         void queryClient.invalidateQueries({ queryKey: ['cell'] })
         void queryClient.invalidateQueries({ queryKey: ['history'] })
+        void queryClient.invalidateQueries({ queryKey: ['sensors'] })
       } else if (name === 'sources') {
         void queryClient.invalidateQueries({ queryKey: ['sources'] })
       }
