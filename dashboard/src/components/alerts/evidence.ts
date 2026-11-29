@@ -54,7 +54,7 @@ export function rainRows(detail: RainInput): RainRow[] {
       label: 'IMD',
       value: sources.imd1,
       detail: !forecast && sources.rainSource === 'imd' ? 'IMD gauge-based grid, the rain the model used' : `IMD gauge-based grid${forecast ? through : ''}`,
-      missing: `IMD has no value for this cell${through}`,
+      missing: forecast ? `IMD has no value for this cell${through}` : 'IMD has no value for this cell today; it usually publishes a day late',
     },
     {
       key: 'gauges',

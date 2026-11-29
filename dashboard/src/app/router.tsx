@@ -1,8 +1,11 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom'
 import EmptyState from '../components/EmptyState'
 import Alerts from '../views/Alerts'
+import Deck from '../views/Deck'
 import LiveMap from '../views/LiveMap'
 import Sensors from '../views/Sensors'
+import Story from '../views/Story'
+import RouteError from './RouteError'
 import Shell from './Shell'
 
 /**
@@ -13,16 +16,19 @@ export const routes: RouteObject[] = [
   {
     path: '/',
     element: <Shell />,
+    errorElement: <RouteError />,
     children: [
-      { index: true, element: <Navigate to="/map" replace /> },
+      { index: true, element: <Story /> },
       { path: 'map', element: <LiveMap /> },
       { path: 'alerts-why', element: <Alerts /> },
       { path: 'sensors-sources', element: <Sensors /> },
+      { path: 'story', element: <Navigate to="/" replace /> },
+      { path: 'deck', element: <Deck /> },
       {
         path: '*',
         element: (
           <EmptyState title="That page does not exist">
-            Use the navigation on the left to open the live map, the alerts or the sensors.
+            Use the navigation above to open the live map, the alerts or the sensors.
           </EmptyState>
         ),
       },

@@ -4,7 +4,8 @@
  * (tier and hysteresis codes) and `aetherguard.live` (causes and codes only a live run adds). An unknown code is shown
  * as its own words rather than dropped, so a new backend code is visible before this table learns it.
  */
-import { GRID_FLAG, type RainRule } from './types'
+import { formatDate } from './summary'
+import { GRID_FLAG, type RainRule, type SecondOpinion } from './types'
 
 export interface CodeText {
   label: string
@@ -138,7 +139,7 @@ export const REASON_CODES: Readonly<Record<string, CodeText>> = {
 
 /** What a confidence state means; a forecast day has no observation, so its text never speaks of agreeing sources. */
 const OBSERVED_MEANING: Readonly<Record<string, string>> = {
-  High: 'Both rain sources are valid and agree, or a trusted gauge agrees with the grid, and no nearby gauge is flagged.',
+  High: 'Both rain sources have a value and their 3-day totals are within the range seen in past years, or a trusted gauge agrees with the grid, and no nearby gauge is flagged.',
   Degraded: 'A rain source is missing or the sources disagree, or a nearby gauge has a problem.',
   Insufficient: 'There is no valid rain source today, or every nearby gauge is flagged while the sources disagree.',
 }
@@ -269,4 +270,32 @@ export function featureValueText(feature: string, value: number | null): string 
   if (/^rain_(acc_\d+|max1d_\d+)$/.test(feature)) return `${text} mm`
   if (feature === 'stat_elev_mean' || feature === 'stat_elev_std' || feature === 'stat_relief') return `${text} m`
   return text
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+/** "June to September" for consecutive months, else the months listed. */
+export function monthRange(months: readonly number[]): string {
+  const sorted = [...months].filter((m) => m >= 1 && m <= 12).sort((a, b) => a - b)
+  if (sorted.length === 0) return 'part of the year'
+  const consecutive = sorted.every((m, i) => i === 0 || m === sorted[i - 1]! + 1)
+  if (consecutive && sorted.length > 1) return `${MONTHS[sorted[0]! - 1]} to ${MONTHS[sorted[sorted.length - 1]! - 1]}`
+  return sorted.map((m) => MONTHS[m - 1]).join(', ')
+}
+
+const mm = (v: number) => `${v.toLocaleString('en-US', { maximumFractionDigits: 1 })} mm`
+const times = (v: number) => `${v.toLocaleString('en-US', { maximumSignificantDigits: 2 })}×`
+
+/** The rain comparison behind a lead-0 confidence, in words: the day compared, both 3-day totals and the agreeing range. */
+export function secondOpinionText(s: SecondOpinion): string {
+  const when = `Rain sources compared over the 3 days to ${formatDate(s.checkDay)} (IMD publishes a day late)`
+  if (s.imd3 === null || s.satellite3 === null) {
+    const missing = s.imd3 === null ? 'IMD' : 'the satellite'
+    return `${when}: ${missing} had no value, so the two could not be checked against each other.`
+  }
+  const totals = `IMD measured ${mm(s.imd3)} and the satellite ${mm(s.satellite3)}`
+  const ratio =
+    s.ratio3 === null ? '' : s.ratio3 >= 1 ? `, so IMD saw ${times(s.ratio3)} the satellite` : `, so the satellite saw ${times(1 / s.ratio3)} IMD`
+  const range = s.agreeLo !== null && s.agreeHi !== null ? `; anything from ${times(s.agreeLo)} to ${times(s.agreeHi)} counts as agreeing` : ''
+  return `${when}: ${totals}${ratio}${range}.`
 }

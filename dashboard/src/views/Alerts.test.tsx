@@ -853,6 +853,32 @@ describe('certainty, source and capped reasons (spec section 12)', () => {
     expect(dialog).toHaveTextContent('Likely range of the model estimate (not used for the level)')
   })
 
+  it('says when a day is outside the tested season and which IMD day the confidence compared', async () => {
+    server.use(
+      http.get('*/risk/cell/:id', ({ request }) =>
+        new URL(request.url).searchParams.get('lead')
+          ? undefined
+          : HttpResponse.json({
+              ...cellBody,
+              season: { outside: true, months: [6, 7, 8, 9] },
+              second_opinion: { check_day: '2024-07-29', imd_acc_3: 105.5, satellite_acc_3: 44.1, ratio_3: 2.39, agree_lo: 0.12, agree_hi: 13.5 },
+            }),
+      ),
+    )
+    renderAlerts(`/alerts-why?cell=${CELL}&date=2024-07-30`)
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByTestId('outside-season')).toHaveTextContent('tested on June to September only')
+    expect(within(dialog).getByTestId('second-opinion')).toHaveTextContent('IMD measured 105.5 mm and the satellite 44.1 mm')
+  })
+
+  it('shows neither note for a day inside the season without a comparison record', async () => {
+    renderAlerts(`/alerts-why?cell=${CELL}&date=2024-07-30`)
+    const dialog = await screen.findByRole('dialog')
+    await within(dialog).findByTestId('odds')
+    expect(within(dialog).queryByTestId('outside-season')).toBeNull()
+    expect(within(dialog).queryByTestId('second-opinion')).toBeNull()
+  })
+
   it('keeps the odds and notes the ensemble when it disagrees', async () => {
     server.use(
       http.get('*/risk/cell/:id', ({ request }) =>

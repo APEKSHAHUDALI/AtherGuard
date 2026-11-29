@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
 import { act } from 'react'
@@ -41,7 +42,7 @@ async function settled() {
 }
 
 describe('Shell with replay data', () => {
-  it('renders the three navigation items on their own routes', async () => {
+  it('renders the navigation items on their own routes', async () => {
     renderApp()
     const nav = screen.getByRole('navigation', { name: 'Views' })
     const links = within(nav).getAllByRole('link')
@@ -92,10 +93,39 @@ describe('Shell with replay data', () => {
     await settled()
   })
 
-  it('redirects the home path to the live map', async () => {
+  it('opens the story of the chart on the home path', async () => {
     const router = renderApp('/')
-    expect(router.state.location.pathname).toBe('/map')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Live map' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
+    expect(screen.getByRole('heading', { level: 1, name: 'AetherGuard' })).toBeInTheDocument()
+    const chapters = within(screen.getByRole('navigation', { name: 'Chapters' })).getAllByRole('link')
+    expect(chapters.map((l) => l.textContent)).toEqual(['The chart', 'The ground', 'The rain', 'The levels', 'Today'])
+    expect(chapters[0]).toHaveAttribute('aria-current', 'step')
+    const tally = await screen.findByRole('list', { name: 'Cells by level' })
+    expect(within(tally).getAllByRole('listitem')).toHaveLength(4)
+    expect(screen.getByRole('link', { name: 'Open the live map' })).toHaveAttribute('href', '/map')
+    expect(screen.getByRole('link', { name: 'AetherGuard, the story of the chart' })).toHaveAttribute('aria-current', 'page')
+    await settled()
+  })
+
+  it('runs the presentation full screen, slide by slide from the keyboard', async () => {
+    window.history.replaceState(null, '', '/')
+    renderApp('/deck')
+    expect(screen.getByRole('region', { name: '1 of 8: AetherGuard' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'AetherGuard' })).toBeInTheDocument()
+    await userEvent.keyboard('{ArrowRight}')
+    expect(await screen.findByRole('region', { name: '2 of 8: Why warnings fail' })).toBeInTheDocument()
+    expect(window.location.hash).toBe('#2')
+    await userEvent.keyboard('{End}')
+    expect(await screen.findByRole('region', { name: '8 of 8: The demo' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next slide' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: '5: The core model' }))
+    expect(await screen.findByRole('region', { name: '5 of 8: The core model' })).toBeInTheDocument()
+    await settled()
+  })
+
+  it('sends the old story address home', async () => {
+    const router = renderApp('/story')
+    expect(router.state.location.pathname).toBe('/')
     await settled()
   })
 

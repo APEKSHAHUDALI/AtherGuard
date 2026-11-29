@@ -27,30 +27,45 @@ body {
   accent-color: var(--neon-cyan);
 }
 
-/* The display voice: the same family at its wide end, heavier, a touch tighter. */
+/* The display voice: the same family at its extended end, heavy and tight. Size steps are large so the order of a page
+   reads at a glance: a view's title, then its sections, then the small print. */
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
   font-stretch: var(--display-stretch);
-  font-weight: 650;
+  font-weight: var(--w-black);
   line-height: var(--lh-tight);
-  letter-spacing: -0.012em;
+  letter-spacing: var(--track-heading);
   margin: 0;
   text-wrap: balance;
 }
 
 h1 {
-  font-size: var(--fs-xl);
+  font-size: var(--fs-2xl);
+  letter-spacing: var(--track-display);
 }
 
 h2 {
   font-size: var(--fs-lg);
+  font-weight: var(--w-bold);
+  line-height: var(--lh-snug);
 }
 
 h3 {
   font-size: var(--fs-md);
-  font-weight: 600;
+  font-weight: var(--w-bold);
+  font-stretch: 112%;
+  line-height: var(--lh-snug);
+}
+
+/* A field's name: small, wide-tracked capitals, quiet; the value beside it carries the weight. */
+.label {
+  font-size: var(--fs-2xs);
+  font-weight: var(--w-semibold);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 
 p {
@@ -78,6 +93,72 @@ button {
 
 button:disabled {
   cursor: not-allowed;
+}
+
+/*
+ * Every control answers a click the same way: its colours cross-fade to the new state and it gives a little under the
+ * press. Modules that set their own transition keep it; this is the floor, so no button ever changes state in one frame.
+ */
+button,
+summary,
+select,
+a {
+  transition:
+    background-color var(--dur-base) var(--ease-out),
+    color var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out),
+    opacity var(--dur-base) var(--ease-out),
+    scale var(--dur-quick) var(--ease-out);
+}
+
+/* `scale`, not `transform`: it composes with a control's own transform (a press offset, a centring) instead of
+   replacing it. */
+button:active:not(:disabled),
+summary:active {
+  scale: 0.97;
+}
+
+/* The press glint: a soft band of light sweeps across the control once. :where() keeps it below every module rule, so a
+   control positioned by its own module stays where it is. */
+:where([data-glint]) {
+  position: relative;
+}
+
+:where([data-glint])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 38%,
+    color-mix(in srgb, var(--cloud) 28%, transparent) 45%,
+    color-mix(in srgb, var(--cloud) 85%, transparent) 50%,
+    color-mix(in srgb, var(--cloud) 28%, transparent) 55%,
+    transparent 62%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: glint 650ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
+}
+
+@keyframes glint {
+  /* The image is twice the control's width with the band at its middle: 125% holds the band just off the left edge,
+     -25% just off the right, so it is on the control for nearly the whole sweep. */
+  from {
+    background-position: 125% 0;
+  }
+
+  80% {
+    opacity: 1;
+  }
+
+  to {
+    background-position: -25% 0;
+    opacity: 0;
+  }
 }
 
 /* One vocabulary for text fields and selects everywhere; modules only place and size them. */
@@ -151,9 +232,10 @@ select {
 /* Measurements: ids, coordinates, probabilities, counts, dates. A second face so a number never reads as a word. */
 .num {
   font-family: var(--font-data);
-  font-size: 0.94em;
-  font-variant-numeric: tabular-nums lining-nums;
-  letter-spacing: -0.01em;
+  font-stretch: var(--data-stretch);
+  font-weight: var(--w-semibold);
+  font-variant-numeric: tabular-nums lining-nums slashed-zero;
+  letter-spacing: 0;
 }
 
 .sr-only {
@@ -181,27 +263,35 @@ select {
   animation: none;
 }
 
+/* The alert sheet changes hands without a cross-fade: it slides itself. */
+::view-transition-old(alert-drawer),
+::view-transition-new(alert-drawer) {
+  animation: none;
+}
+
+/* A crossfade with a small overlap: the old view eases out while the new one is already settling in, so there is never a
+   blank frame between them and nothing jumps. */
 ::view-transition-old(view) {
-  animation: view-out 140ms var(--ease-in) both;
+  animation: view-out 260ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 ::view-transition-new(view) {
-  animation: view-in 420ms var(--ease-out) 60ms both;
+  animation: view-in 560ms var(--ease-out) 120ms both;
 }
 
 @keyframes view-out {
   to {
     opacity: 0;
-    transform: translateY(-6px);
-    filter: blur(3px);
+    transform: scale(0.992);
+    filter: blur(2px);
   }
 }
 
 @keyframes view-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
-    filter: blur(6px);
+    transform: translateY(8px) scale(1.004);
+    filter: blur(4px);
   }
 }
 
@@ -211,6 +301,7 @@ select {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
