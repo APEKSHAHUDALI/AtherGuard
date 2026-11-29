@@ -173,7 +173,7 @@ def check_confidence(table: pd.DataFrame, found: Findings) -> None:
     found.add("confidence", bad, table, why)
 
 
-SOURCE_CAUSES = ("no_valid_source", "imd_missing", "chirps_missing", "sources_disagree")
+SOURCE_CAUSES = ("no_valid_source", "imd_missing", "chirps_missing", "sources_disagree", "sources_unverified")
 DEGRADING_CAUSES = ("ensemble_disagrees", "nowcast_tail_persisted")     # added after the engine; they cap High at Degraded
 INSUFFICIENT_CAUSES = ("model_input_missing",)                          # added after the engine; the row is Insufficient
 
@@ -196,6 +196,7 @@ def rederive_confidence(table: pd.DataFrame, features: pd.DataFrame, parameters:
     any_source, both = imd | sat, imd & sat
     with np.errstate(invalid="ignore"):
         disagree = both & ((ratio < parameters["dis_ratio_lo"]) | (ratio > parameters["dis_ratio_hi"]))
+        unverified = both & ~np.isfinite(ratio)
         station, grid = col("integ_trw_rain_1"), col("rain_acc_1")
         tolerance = np.maximum(parameters["agree_abs_mm"], parameters["agree_rel"] * np.fmax(station, grid))
         agrees = np.isfinite(station) & np.isfinite(grid) & (np.abs(station - grid) <= tolerance)
@@ -203,7 +204,7 @@ def rederive_confidence(table: pd.DataFrame, features: pd.DataFrame, parameters:
     untrusted = (number("n_stations") >= 1) & (number("n_trusted") == 0)
     problem = (number("n_flagged_7d") > 0) | (number("n_ood_stations") > 0)
     insufficient = ~any_source | (untrusted & disagree)
-    high = ~insufficient & ~problem & ((both & ~disagree) | agrees)
+    high = ~insufficient & ~problem & ((both & ~disagree & ~unverified) | agrees)
     published = [set(_codes(c)) for c in table["confidence_causes"]]
     state = np.where(insufficient | np.array([bool(p & set(INSUFFICIENT_CAUSES)) for p in published]), CONFIDENCE[2],
                      np.where(~high | np.array([bool(p & set(DEGRADING_CAUSES)) for p in published]), CONFIDENCE[1],
@@ -216,6 +217,7 @@ def rederive_confidence(table: pd.DataFrame, features: pd.DataFrame, parameters:
             expected |= {"imd_missing"} if any_source[i] and not imd[i] else set()
             expected |= {"chirps_missing"} if any_source[i] and not sat[i] else set()
             expected |= {"sources_disagree"} if disagree[i] else set()
+            expected |= {"sources_unverified"} if unverified[i] else set()
         causes.append(expected)
     return state, causes
 

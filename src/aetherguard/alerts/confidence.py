@@ -93,6 +93,7 @@ def assess(frame: pd.DataFrame, n_ood, config: AlertConfig) -> pd.DataFrame:
     ratio = _col(frame, ratio_column)
     with np.errstate(invalid="ignore"):
         disagree = both & ((ratio < config.dis_ratio_lo) | (ratio > config.dis_ratio_hi))
+    unverified = both & ~np.isfinite(ratio)            # both sources valid today but no 3-day ratio to compare them
     n_st = np.nan_to_num(c["integ_n_st_100km"], nan=0.0)
     frac = c["integ_frac_trusted_100km"]
     n_trusted = np.where(np.isfinite(frac), np.rint(n_st * np.nan_to_num(frac)), 0.0)
@@ -106,16 +107,16 @@ def assess(frame: pd.DataFrame, n_ood, config: AlertConfig) -> pd.DataFrame:
     station_problem = flagged_nearby | ood_nearby
 
     insufficient = ~any_source | (all_untrusted & disagree)
-    high = ~insufficient & ~station_problem & ((both & ~disagree) | station_agrees)
+    high = ~insufficient & ~station_problem & ((both & ~disagree & ~unverified) | station_agrees)
     confidence = np.where(insufficient, INSUFFICIENT, np.where(high, HIGH, DEGRADED))
 
     causes = _join_codes([
         (~any_source, "no_valid_source"), (any_source & ~imd_valid, "imd_missing"),
-        (any_source & ~chirps_valid, "chirps_missing"), (disagree, "sources_disagree"),
+        (any_source & ~chirps_valid, "chirps_missing"), (disagree, "sources_disagree"), (unverified, "sources_unverified"),
         (flagged_nearby, "stations_flagged_nearby"), (ood_nearby, "station_out_of_distribution"),
         (all_untrusted, "all_nearby_stations_untrusted")], n)
     causes = np.where(confidence == HIGH, "", np.asarray(causes, dtype=object)).tolist()   # causes explain why not High
-    source_cause = ~any_source | ~both | disagree
+    source_cause = ~any_source | ~both | disagree | unverified
     sensor_cause = station_problem | all_untrusted
     heavy = (_any_at_least(config.heavy_acc1_mm, c["src_imd_acc_1"], c["src_chi_acc_1"], c["integ_max_st_rain_1_100km"])
              | _any_at_least(config.heavy_acc3_mm, c["src_imd_acc_3"], c["src_chi_acc_3"], c["integ_trw_rain_3"]))

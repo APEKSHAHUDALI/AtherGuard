@@ -27,6 +27,12 @@ def test_ratio_outside_the_development_range_degrades_without_a_station_to_agree
     assert out["causes"].tolist() == ["sources_disagree", "sources_disagree"]
 
 
+def test_two_valid_sources_without_a_ratio_cannot_be_checked_and_are_not_high():
+    rows = [{"src_dis_ratio_3": NAN, "integ_n_st_100km": 0.0, "integ_frac_trusted_100km": NAN, "integ_trw_rain_1": NAN}]
+    out = assess(rows)
+    assert out["confidence"].tolist() == [cf.DEGRADED] and out["causes"].tolist() == ["sources_unverified"]
+
+
 def test_an_agreeing_trusted_station_rescues_disagreeing_sources():
     out = assess([{"src_dis_ratio_3": 30.0, "rain_acc_1": 20.0, "integ_trw_rain_1": 21.0}])
     assert out["confidence"].tolist() == [cf.HIGH] and bool(out["station_agrees"].iloc[0])

@@ -67,13 +67,13 @@ def test_imd_later_than_its_latency_degrades_every_cell_and_says_why(tmp_path):
 
 
 def test_a_damaged_older_imd_file_does_not_hide_the_newer_days(tmp_path):
-    oldest = H.DAY - timedelta(days=3)
+    oldest = H.DAY - timedelta(days=4)                          # older than the 3-day comparison window
 
     def post(day, timeout):
         if day == oldest:
             return b"<html>server error</html>"                 # answered, but not a grid
         return None if day > D1 else H.imd_grid_bytes()
-    cfg, summary, alerts, features, text = run_with_imd(tmp_path, post)
+    cfg, summary, alerts, features, text = run_with_imd(tmp_path, post, days=5)
     assert not alerts["confidence_causes"].str.contains("imd_missing").any()
     assert (alerts["confidence"] == "High").any()
 
