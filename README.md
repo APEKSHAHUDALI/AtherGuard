@@ -28,9 +28,6 @@ landslide, today and for the next three days. It is built for researchers and di
 can check: the inputs are public, every rain reading is judged before it is used, and each model change was decided on
 landslides the model never saw.
 
-> [!IMPORTANT]
-> **Research prototype.** AetherGuard has been tested on 87 recorded landslides (2018–2025) and has never been used to warn
-> anyone. Its alert levels were validated on June to September only. Do not use it to issue public warnings.
 
 ![The live map on 29 Nov 2026: 36,792 cells scored, Emergency cells in the Nilgiris and the Western Ghats](docs/images/live-map.png)
 
