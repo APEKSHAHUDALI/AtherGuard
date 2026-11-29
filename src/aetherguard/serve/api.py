@@ -228,7 +228,7 @@ def create_app(store_dir: Path | None = None, *, live_dir: Path | None = None, d
             return sc.CellExplanation(
                 **body, thresholds=_run_thresholds(thresholds), thresholds_region=scope,
                 provisional=store.manifest.get("provisional") if store.available else None,
-                place=dash_api.place_of(config, cell_id))
+                place=dash_api.place_of(config, cell_id), season=dash_api.season_detail(config.live_dir, _day(date), lead))
         try:
             name, row = store.cell(cell_id, _day(date), set)
         except StoreError as error:
@@ -249,7 +249,10 @@ def create_app(store_dir: Path | None = None, *, live_dir: Path | None = None, d
             place=dash_api.place_of(config, int(row["cell_id"])),
             ensemble=reasons.get("ensemble"),
             rain_rule=dash_api.rain_rule_detail(config.live_dir, _day(date), 0, int(row["cell_id"]), reasons.get("rain_rule"),
-                                                reasons["raw_level"]) if name == dash_api.LIVE_SET else reasons.get("rain_rule"))
+                                                reasons["raw_level"]) if name == dash_api.LIVE_SET else reasons.get("rain_rule"),
+            second_opinion=dash_api.second_opinion_detail(config.live_dir, _day(date), int(row["cell_id"]))
+            if name == dash_api.LIVE_SET else None,
+            season=dash_api.season_detail(config.live_dir, _day(date), 0) if name == dash_api.LIVE_SET else None)
 
     @app.get("/sensors", response_model=sc.SensorsResponse)
     def sensors(request: Request, date: str = Query(pattern=DATE_PATTERN), bbox: str | None = None,

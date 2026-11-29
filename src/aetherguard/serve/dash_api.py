@@ -470,6 +470,39 @@ def rain_rule_detail(live_dir: Path, day: str, lead: int, cell_id: int, rule: di
             "capped_to": level_name}
 
 
+def second_opinion_detail(live_dir: Path, day: str, cell_id: int) -> dict | None:
+    """The rain comparison lead 0's confidence used for a cell: the IMD day it read (`second_opinion.check_day`, usually
+    D-1, as IMD publishes a day late), both 3-day totals, their ratio and the range counted as agreeing. None when the run
+    keeps no such record or feature table."""
+    summary = run_summary(live_dir, day) or {}
+    record = summary.get("second_opinion") or {}
+    features = live_dir / day / "features_D0.parquet"
+    if not record.get("check_day") or not features.is_file():
+        return None
+    columns = ["chk_imd_acc_3", "chk_chi_acc_3", "chk_dis_ratio_3"]
+    try:
+        row = _read_cell_row(features, cell_id, columns)
+    except (KeyError, ValueError, OSError):
+        return None
+    if row is None:
+        return None
+    parameters = record.get("parameters") or {}
+    number = lambda value: None if value is None else _number(value)      # an older run may lack a column
+    return {"check_day": record["check_day"], "imd_acc_3": number(row.get("chk_imd_acc_3")),
+            "satellite_acc_3": number(row.get("chk_chi_acc_3")), "ratio_3": number(row.get("chk_dis_ratio_3")),
+            "agree_lo": number(parameters.get("dis_ratio_lo")), "agree_hi": number(parameters.get("dis_ratio_hi"))}
+
+
+def season_detail(live_dir: Path, day: str, lead: int) -> dict | None:
+    """Whether the run of `day` scored `lead` outside the months its model and alert levels were validated on
+    (run.json `season_of_validity`), with those months; None when the run keeps no such record."""
+    record = (run_summary(live_dir, day) or {}).get("season_of_validity") or {}
+    leads = record.get("leads") or {}
+    if str(lead) not in leads:
+        return None
+    return {"outside": bool(leads[str(lead)]), "months": [int(m) for m in record.get("months") or []]}
+
+
 def forecast_points(live_dir: Path, run_day: str, cell_id: int) -> list[dict]:
     """The D+1..D+3 forecasts of one cell in the live run of `run_day` (risk, interval, level, target day), for the
     leads that run published; empty for a day without a run or a cell the run did not score."""

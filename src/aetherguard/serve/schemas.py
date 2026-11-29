@@ -134,6 +134,8 @@ class CellExplanation(BaseModel):
     widened: bool | None = None                # forecast leads: the interval was widened by the forecast-skill factors
     rain: CellRain | None = None               # forecast leads only
     unavailable: str | None = None             # forecast leads: why sources, gauges and IMD are empty
+    second_opinion: dict[str, float | str | None] | None = None   # live lead 0: the IMD day confidence compared, its numbers
+    season: dict[str, bool | list[int]] | None = None             # live runs: {outside, months} of the validated season
     detail_missing: str | None = None          # set when the run predates the per-lead detail
     ensemble: dict[str, float | None] | None = None   # median_risk / agreement of the 20 members (post-model rules)
     rain_rule: dict[str, bool | float | int | str | None] | None = None   # passed / exempt / capped of the rain trigger; a

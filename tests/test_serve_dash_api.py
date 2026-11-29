@@ -1363,3 +1363,20 @@ def test_an_sse_event_with_a_nan_is_still_strict_json():
     payload = text.split("data: ", 1)[1].strip()
     assert json.loads(payload, parse_constant=lambda name: pytest.fail(f"non-JSON token {name}")) == \
         {"age_hours": None, "nested": [None, 1.5]}
+
+
+def test_the_second_opinion_detail_names_the_compared_day_and_its_numbers(tmp_path):
+    folder = tmp_path / "live" / "2026-11-29"
+    folder.mkdir(parents=True)
+    pd.DataFrame({"cell_id": [7, 8], "chk_imd_acc_3": [105.5, np.nan], "chk_chi_acc_3": [44.1, 3.0],
+                  "chk_dis_ratio_3": [2.36, np.nan]}).to_parquet(folder / "features_D0.parquet", index=False)
+    (folder / "run.json").write_text(json.dumps({
+        "second_opinion": {"check_day": "2026-11-28", "parameters": {"dis_ratio_lo": 0.125, "dis_ratio_hi": 13.47}},
+        "season_of_validity": {"months": [6, 7, 8, 9], "leads": {"0": True, "1": True}}}), encoding="utf-8")
+    got = dash_api.second_opinion_detail(folder.parent, "2026-11-29", 7)
+    assert got == {"check_day": "2026-11-28", "imd_acc_3": 105.5, "satellite_acc_3": 44.1, "ratio_3": 2.36,
+                   "agree_lo": 0.125, "agree_hi": 13.47}
+    assert dash_api.second_opinion_detail(folder.parent, "2026-11-29", 8)["imd_acc_3"] is None
+    assert dash_api.second_opinion_detail(folder.parent, "2026-01-01", 7) is None           # no run that day
+    assert dash_api.season_detail(folder.parent, "2026-11-29", 0) == {"outside": True, "months": [6, 7, 8, 9]}
+    assert dash_api.season_detail(folder.parent, "2026-01-01", 0) is None
