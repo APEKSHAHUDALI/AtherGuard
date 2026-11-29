@@ -504,6 +504,12 @@ def fetch_live(issue_day: date, cfg: dict, *, now_utc: datetime | None = None, r
     if not usable:
         raise EcmwfFetchError("no ECMWF stream could be fetched: " + "; ".join(
             f"{k}: {errors.get(k) or 'no valid lead day'}" for k in KINDS))
+    existing = load_day(day_file_path(root, issue_day))
+    if existing is not None:                 # a retry that got less never replaces a better file of the same day
+        before = int(existing.hres_valid.sum() + existing.ens_valid.sum())
+        after = sum(int(r.day_valid.sum()) for r in results.values() if r is not None)
+        if after < before:
+            return day_file_path(root, issue_day)
     return write_day_file(root, manifest, issue_day, results["hres"], results["ens"], now, SOURCE_LIVE)
 
 

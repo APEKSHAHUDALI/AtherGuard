@@ -315,6 +315,15 @@ def test_live_keeps_the_stream_that_worked(tmp_path):
     assert forecast.ens_mean is None and not forecast.ens_valid.any() and forecast.ens_cycle is None
 
 
+def test_a_live_retry_that_gets_less_keeps_the_complete_file(tmp_path):
+    day, now = date(2026, 10, 24), utc(2026, 10, 24, 5)
+    ecmwf.fetch_live(day, CFG, now_utc=now, root=tmp_path, manifest=make_manifest(tmp_path), http=FakeHttp())
+    hres_only = FakeHttp(published=lambda url: "-enfo-" not in url)          # the retry finds no ensemble
+    path = ecmwf.fetch_live(day, CFG, now_utc=now, root=tmp_path, manifest=make_manifest(tmp_path), http=hres_only)
+    forecast = ecmwf.load_day(path)
+    assert forecast.ens_valid.all() and forecast.ens_mean is not None and forecast.n_members == 51
+
+
 def test_day_file_is_recorded_in_the_manifest_with_url_and_licence(tmp_path):
     manifest = make_manifest(tmp_path)
     path = ecmwf.fetch_live(date(2026, 10, 24), CFG, now_utc=utc(2026, 10, 24, 5), root=tmp_path, manifest=manifest,
