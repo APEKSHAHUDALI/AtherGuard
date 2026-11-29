@@ -40,7 +40,7 @@ describe('the story camera', () => {
   it('has one pose per chapter, opening where the landing dive ends and ending on the live map view', () => {
     expect(poses).toHaveLength(CHAPTERS.length)
     expect(poses[0]!.position.equals(MAP.position)).toBe(true)
-    for (const pose of poses.slice(-2)) {
+    for (const pose of poses.slice(-1)) {
       expect(pose.position.equals(MAP.position)).toBe(true)
       expect(pose.target.equals(MAP.target)).toBe(true)
     }

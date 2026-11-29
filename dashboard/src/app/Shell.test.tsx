@@ -98,7 +98,7 @@ describe('Shell with replay data', () => {
     expect(router.state.location.pathname).toBe('/')
     expect(screen.getByRole('heading', { level: 1, name: 'AetherGuard' })).toBeInTheDocument()
     const chapters = within(screen.getByRole('navigation', { name: 'Chapters' })).getAllByRole('link')
-    expect(chapters.map((l) => l.textContent)).toEqual(['The chart', 'The ground', 'The rain', 'The levels', 'Today', 'Its limits'])
+    expect(chapters.map((l) => l.textContent)).toEqual(['The chart', 'The ground', 'The rain', 'The levels', 'Today'])
     expect(chapters[0]).toHaveAttribute('aria-current', 'step')
     const tally = await screen.findByRole('list', { name: 'Cells by level' })
     expect(within(tally).getAllByRole('listitem')).toHaveLength(4)

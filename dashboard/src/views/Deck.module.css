@@ -68,7 +68,7 @@
 /* ---------------------------------------------------------------------------------------------- type */
 
 .wordmark {
-  font-size: clamp(3.5rem, 11vw, 9.5rem);
+  font-size: clamp(2.5rem, 8vw, 6.5rem);
   font-stretch: 125%;
   font-weight: 800;
   line-height: 0.88;

@@ -7,7 +7,6 @@ export const CHAPTERS = [
   { id: 'rain', label: 'The rain' },
   { id: 'levels', label: 'The levels' },
   { id: 'today', label: 'Today' },
-  { id: 'limits', label: 'Its limits' },
 ] as const
 
 export const LAST_CHAPTER = CHAPTERS.length - 1

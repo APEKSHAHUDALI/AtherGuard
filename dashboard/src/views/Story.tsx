@@ -213,28 +213,6 @@ export default function Story() {
         </div>
       </section>
 
-      <section id="limits" data-chapter className={styles.chapter} data-place="head">
-        <div className={styles.text}>
-          <h2 className={styles.heading}>What this chart cannot tell you.</h2>
-          <p className={styles.figure}>
-            <span className={styles.value}>87</span>
-            <span className="label">recorded landslides it was tested on, 2018 to 2025</span>
-          </p>
-          <p className={styles.body}>
-            It says where a landslide is more likely, never that one will happen. Its test record is small and incomplete,
-            so its skill is known only roughly. It is a research prototype and has never been used to warn anyone; the
-            inputs can fail too, which is why every reading carries a confidence.
-          </p>
-          <div className={styles.actions}>
-            <Link to="/sensors-sources" viewTransition className={styles.primary}>
-              Check sensors and sources
-            </Link>
-            <button type="button" className={styles.quiet} onClick={() => goTo(0)}>
-              Back to the start
-            </button>
-          </div>
-        </div>
-      </section>
     </div>
   )
 }

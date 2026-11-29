@@ -21,7 +21,7 @@ function over(lon: number, lat: number, w: Window, height: number, offset: [numb
 /**
  * One camera pose per chapter (`CHAPTERS` order): the whole chart where the landing's dive ends, low across the Uttarakhand Himalaya, in
  * from the Arabian Sea over the Western Ghats, wide along the Himalayan arc, then the live map's own resting pose for
- * the last two, so stepping from the story into the map moves nothing.
+ * the last, so stepping from the story into the map moves nothing.
  */
 export function storyPoses(w: Window): Pose[] {
   const rest = { position: MAP.position.clone(), target: MAP.target.clone() }
@@ -31,7 +31,6 @@ export function storyPoses(w: Window): Pose[] {
     over(76.2, 11.6, w, 0.2, [-8.2, 5.2, 6.4]),
     over(88.0, 27.0, w, 0.2, [0.5, 12.5, 17]),
     rest,
-    rest,
   ]
 }
 
@@ -39,6 +38,11 @@ export function storyPoses(w: Window): Pose[] {
 export function poseAt(poses: readonly Pose[], position: number, out: Pose): Pose {
   const last = poses.length - 1
   const p = Math.min(last, Math.max(0, position))
+  if (p === last) {                       // exactly the last pose, so the story hands over to the map without a move
+    out.position.copy(poses[last]!.position)
+    out.target.copy(poses[last]!.target)
+    return out
+  }
   const i = Math.min(last - 1, Math.floor(p))
   const t = smooth(p - i)
   out.position.lerpVectors(poses[i]!.position, poses[i + 1]!.position, t)
