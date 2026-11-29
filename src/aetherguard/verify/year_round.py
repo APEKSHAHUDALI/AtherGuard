@@ -947,7 +947,7 @@ def decide(declared: dict, look: dict) -> dict:
     conditions.append({"condition": "June-September identical", "differing_cell_days": look["monsoon_differing"],
                        "passed": look["monsoon_differing"] == 0})
     lost = look["detection"]["heldout_w1"]["lost"]
-    conditions.append({"condition": "detection veto (W1)", "lost": lost, "passed": max(lost.values(), default=0) == 0})
+    conditions.append({"condition": "detection veto (W1)", "lost": lost, "passed": max(lost.values(), default=0) <= 0})
     return {"adopt": all(c["passed"] for c in conditions), "conditions": conditions,
             "failed": [c["condition"] for c in conditions if not c["passed"]]}
 

@@ -107,6 +107,13 @@ def test_power_of_a_few_slides():
     assert Y.veto_power(0, 0.5) == 0.0
 
 
+def test_a_treatment_that_detects_more_everywhere_passes_the_veto():
+    declared = {"burden": {"himalaya|Watch+": {"required_heldout_reduction": 0.10}}}
+    look = {"burden_reduction": {"himalaya|Watch+": 0.2}, "monsoon_differing": 0,
+            "detection": {"heldout_w1": {"lost": {"tolerant|1": -1, "cell_exact|1": -2}}}}   # today minus treatment
+    assert Y.decide(declared, look)["adopt"]
+
+
 def test_the_look_decides_by_the_declared_rows():
     declared = {"burden": {"himalaya|Watch+": {"required_heldout_reduction": 0.10}}}
     look = {"burden_reduction": {"himalaya|Watch+": 0.2}, "monsoon_differing": 0,
