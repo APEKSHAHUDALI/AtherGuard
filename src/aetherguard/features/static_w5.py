@@ -331,7 +331,7 @@ def build(sources: list[str] | None = None, say=print) -> Path:
                 raise RuntimeError(f"{path.name} is not on the current cell list; rebuild it with --sources {source}")
             parts[source] = {name: part[name].to_numpy() for name in SOURCES[source]}
     table = assemble(cells, parts)
-    table.to_parquet(out_dir / "cell_static.parquet", index=False)
+    write_part(out_dir / "cell_static.parquet", table)          # the live run reads it: whole or not at all
     absent = sorted(p.stem for p in (data_root() / "raw" / "static_w5" / "worldcover").glob("*.absent"))
     report = {"cells": int(len(table)), "sources_present": sorted(parts), "licences": LICENCES,
               "worldcover_tiles_absent": absent,
