@@ -7,9 +7,11 @@ import {
   cappedExplanation,
   featureLabel,
   featureValueText,
+  monthRange,
   raisedReasons,
   reasonCode,
   REASON_CODES,
+  secondOpinionText,
 } from './reasons'
 import { GRID_FLAG } from './types'
 
@@ -183,5 +185,26 @@ describe('heavy-rain codes named after a cause', () => {
   it('keeps the listed codes and falls back to words for the rest', () => {
     expect(reasonCode('nowcast_tail_persisted_heavy_rain').label).toBe('Heavy rain while the newest rain hours are missing')
     expect(reasonCode('gauge_on_fire_heavy_rain').detail).toMatch(/no description/)
+  })
+})
+
+describe('the rain comparison and the validated season, in words', () => {
+  it('names the compared day, both totals, which source saw more and the agreeing range', () => {
+    const text = secondOpinionText({ checkDay: '2026-11-28', imd3: 105.55, satellite3: 44.11, ratio3: 2.362, agreeLo: 0.1248, agreeHi: 13.47 })
+    expect(text).toContain('3 days to 28 Nov 2026')
+    expect(text).toContain('IMD measured 105.6 mm and the satellite 44.1 mm')
+    expect(text).toContain('IMD saw 2.4× the satellite')
+    expect(text).toContain('from 0.12× to 13× counts as agreeing')
+  })
+
+  it('says when a source was missing on the compared day', () => {
+    expect(secondOpinionText({ checkDay: '2026-11-28', imd3: null, satellite3: 3, ratio3: null, agreeLo: 0.1, agreeHi: 13 })).toContain(
+      'IMD had no value',
+    )
+  })
+
+  it('reads the validated months as a range', () => {
+    expect(monthRange([6, 7, 8, 9])).toBe('June to September')
+    expect(monthRange([7, 1])).toBe('January, July')
   })
 })

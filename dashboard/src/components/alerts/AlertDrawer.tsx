@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom'
 import { ApiError } from '../../data/api'
 import { queryKeys, useCell, useCellHistory, useGrid, useMode, usePlaces } from '../../data/hooks'
 import { describeCertainty, forecastShortName, sourceName } from '../../data/certainty'
-import { cappedExplanation, confidenceCause, confidenceMeaning, reasonCode } from '../../data/reasons'
+import { cappedExplanation, confidenceCause, confidenceMeaning, monthRange, reasonCode, secondOpinionText } from '../../data/reasons'
 import {
   addDays,
   describeOdds,
@@ -86,6 +86,12 @@ function LevelSection({
         <strong>{LEVELS[detail.level]}</strong>
         {held && <span className={styles.muted}>(risk alone gives {detail.rawLevel})</span>}
       </p>
+      {detail.season?.outside && (
+        <p className={styles.notice} data-testid="outside-season">
+          Outside the tested season. The model and its alert levels were tested on {monthRange(detail.season.months)} only;
+          in other months a level is less certain than it looks.
+        </p>
+      )}
       {capped && (
         <p className={styles.capped} data-testid="capped-reason">
           {capped}
@@ -169,6 +175,11 @@ function ConfidenceSection({ detail }: { detail: CellDetail }) {
         <strong>{detail.confidence || 'Unknown'}</strong>
         <span className={styles.muted}>{confidenceMeaning(detail.confidence, detail.forecast)}</span>
       </p>
+      {!detail.forecast && detail.secondOpinion && (
+        <p className={styles.muted} data-testid="second-opinion">
+          {secondOpinionText(detail.secondOpinion)}
+        </p>
+      )}
       {detail.confidenceCauses.length > 0 ? (
         <ul className={styles.codes} aria-label="Why confidence is reduced">
           {detail.confidenceCauses.map((code) => {

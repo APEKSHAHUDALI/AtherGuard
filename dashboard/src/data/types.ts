@@ -291,6 +291,19 @@ export interface CellDetail {
   /** Forecast only: the rain source behind the forecast. */
   forecastSource: ForecastSource | null
   rainRule: RainRule | null
+  /** Live lead 0: the IMD day the confidence compared (IMD publishes a day late) and the numbers it compared. */
+  secondOpinion: SecondOpinion | null
+  /** Live runs: whether this day is outside the months the model and its alert levels were validated on. */
+  season: { outside: boolean; months: number[] } | null
+}
+
+export interface SecondOpinion {
+  checkDay: string
+  imd3: number | null
+  satellite3: number | null
+  ratio3: number | null
+  agreeLo: number | null
+  agreeHi: number | null
 }
 
 /** A cell's recent days from `/api/cells/{id}/history`; every array has one entry per date. */

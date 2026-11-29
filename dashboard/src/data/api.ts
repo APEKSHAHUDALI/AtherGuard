@@ -16,6 +16,7 @@ import {
   type PlacesPayload,
   type Rain,
   type RainRule,
+  type SecondOpinion,
   type RainPayload,
   type SourceEvidence,
   type Thresholds,
@@ -434,7 +435,27 @@ export function parseCellDetail(raw: unknown): CellDetail {
     levelMax: levelOrNull(raw.level_max),
     forecastSource: parseForecastSource(raw.forecast_source),
     rainRule: parseRainRule(raw.rain_rule),
+    secondOpinion: parseSecondOpinion(raw.second_opinion),
+    season: parseSeason(raw.season),
   }
+}
+
+function parseSecondOpinion(raw: unknown): SecondOpinion | null {
+  if (!isObject(raw) || typeof raw.check_day !== 'string') return null
+  return {
+    checkDay: raw.check_day,
+    imd3: finiteOrNull(raw.imd_acc_3),
+    satellite3: finiteOrNull(raw.satellite_acc_3),
+    ratio3: finiteOrNull(raw.ratio_3),
+    agreeLo: finiteOrNull(raw.agree_lo),
+    agreeHi: finiteOrNull(raw.agree_hi),
+  }
+}
+
+function parseSeason(raw: unknown): { outside: boolean; months: number[] } | null {
+  if (!isObject(raw) || typeof raw.outside !== 'boolean') return null
+  const months = Array.isArray(raw.months) ? raw.months.filter((m): m is number => Number.isInteger(m)) : []
+  return { outside: raw.outside, months }
 }
 
 const levelOrNull = (v: unknown): Level | null => {
