@@ -433,4 +433,13 @@ describe('rain drops', () => {
     }
     expect(Math.abs(mean(0, half) - mean(half, drops.count))).toBeLessThan(0.15)
   })
+
+  it('samples the whole field when the cap is reached, not only the southern rows', () => {
+    const drops = buildRainDrops(rainOf(new Array(40 * 40).fill(200), 40, 40), terrain, field)
+    expect(drops.count).toBe(MAX_DROPS)
+    let north = 0
+    for (let n = 0; n < drops.count; n++) if (drops.data[4 * n + 1]! < 0) north++    // z < 0: the northern half
+    expect(north / drops.count).toBeGreaterThan(0.35)
+    expect(north / drops.count).toBeLessThan(0.65)
+  })
 })
