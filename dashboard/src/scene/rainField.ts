@@ -36,7 +36,8 @@ function seeded(seed: number): () => number {
 export function buildRainDrops(rain: Rain, window: Window, field: TerrainField, seed = 17): RainDrops {
   const rand = seeded(seed)
   const drops: number[] = []
-  for (let r = 0; r < rain.rows && drops.length / 4 < MAX_DROPS; r++) {
+  // Every drop is built and the cap applies after the shuffle, so a capped wet day still samples every row.
+  for (let r = 0; r < rain.rows; r++) {
     for (let c = 0; c < rain.cols; c++) {
       const mm = rain.rain[r * rain.cols + c]!
       if (!Number.isFinite(mm) || mm < RAIN_MIN_MM) continue
@@ -52,12 +53,14 @@ export function buildRainDrops(rain: Rain, window: Window, field: TerrainField, 
     }
   }
 
-  const count = Math.min(MAX_DROPS, drops.length / 4)
-  const order = Array.from({ length: count }, (_, i) => i)
-  for (let i = count - 1; i > 0; i--) {
+  const total = drops.length / 4
+  const count = Math.min(MAX_DROPS, total)
+  const order = Array.from({ length: total }, (_, i) => i)
+  for (let i = total - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1))
     ;[order[i], order[j]] = [order[j]!, order[i]!]
   }
+  order.length = count
   const data = new Float32Array(count * 4)
   order.forEach((from, to) => data.set(drops.slice(from * 4, from * 4 + 4), to * 4))
   return { count, data }
