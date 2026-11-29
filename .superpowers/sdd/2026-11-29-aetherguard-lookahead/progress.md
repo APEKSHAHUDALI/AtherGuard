@@ -25,3 +25,5 @@ is computed (held-out rows are counted, never scored against outcomes).
   PYTHONPATH=<worktree>/src and AETHERGUARD_DATA_DIR=<main tree>/data, command:
   `python -m pytest -q -W error -p no:cacheprovider --deselect tests/test_splits_freeze.py::test_manifest_events_path_is_project_relative_when_inside_the_project --deselect tests/test_serve_dash_api.py::test_display_path_hides_the_machine_location`
   (the two deselects only see the data junction). Log: ~/AetherGuard-Project/ops/jobs/logs/lookahead-fullsuite.log.
+- 2026-11-29 lookahead-fullsuite finished rc 0: 3275 passed, 66 deselected in 27 min (with the data junction; the two
+  junction-only tests deselected). Measurement finished; no retraining, no held-out score, nothing frozen written.
