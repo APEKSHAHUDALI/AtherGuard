@@ -142,6 +142,8 @@ class ReplayStore:
     def _missing_date(self, day: str, set_name: str | None) -> str:
         dates = self.dates(set_name)
         where = f"set {set_name!r}" if set_name else "the replay store"
+        if not dates:
+            return f"no replay data for {day} in {where}; it has no days yet"
         return f"no replay data for {day} in {where}; available {dates[0]}..{dates[-1]} ({len(dates)} days)"
 
     def alerts(self, day: str, set_name: str | None = None, columns=None, filters=None

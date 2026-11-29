@@ -93,7 +93,7 @@ def _in_box(frame: pd.DataFrame, box) -> pd.DataFrame:
 
 def _thresholds(manifest: dict) -> sc.ThresholdsOut | None:
     t = manifest.get("thresholds")
-    return sc.ThresholdsOut(**{k: t[k] for k in ("watch", "warning", "emergency", "source")}) if t else None
+    return sc.ThresholdsOut(**{k: t[k] for k in ("watch", "warning", "emergency")}, source=t.get("source") or "unknown") if t else None
 
 
 def _run_thresholds(thresholds: dict | None) -> sc.ThresholdsOut | None:
@@ -175,7 +175,7 @@ def create_app(store_dir: Path | None = None, *, live_dir: Path | None = None, d
         card_hash = (manifest.get("model") or {}).get("card_sha256")
         live = _live_card_sha256()
         freeze, frozen_utc, freeze_detail = _freeze_status()
-        sets = {name: sc.StoreSet(first_date=e["dates"][0], last_date=e["dates"][-1], n_days=len(e["dates"]),
+        sets = {name: sc.StoreSet(first_date=(e["dates"] or [None])[0], last_date=(e["dates"] or [None])[-1], n_days=len(e["dates"]),
                                   n_rows=e["n_rows"]) for name, e in manifest.get("sets", {}).items()}
         return sc.Health(status="ok" if status == "ok" and freeze == "verified" else "degraded", aetherguard_version=__version__,
                          python=platform.python_version(), packages=_package_versions(), model_card_sha256=card_hash,

@@ -61,6 +61,22 @@ def test_a_store_rebuilt_while_the_api_runs_is_seen_without_a_restart(tmp_path):
     assert app_client.get("/risk", params={"date": "2024-07-04", "set": "case_a"}).status_code == 200
 
 
+def test_an_empty_set_and_thresholds_without_a_source_are_answered_not_500(tmp_path):
+    import json
+    _, root = build_store(tmp_path, {"case_a": {"n_cells": 2, "n_days": 3}})
+    path = root / "store_manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest["sets"]["fresh"] = {**manifest["sets"]["case_a"], "dates": [], "n_rows": 0}
+    manifest["thresholds"].pop("source", None)
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    app_client = TestClient(api.create_app(root))
+    health = app_client.get("/health")
+    assert health.status_code == 200 and health.json()["sets"]["fresh"]["n_days"] == 0
+    assert health.json()["thresholds"]["source"] == "unknown"
+    missing = app_client.get("/risk", params={"date": "2024-07-01", "set": "fresh"})
+    assert missing.status_code == 404 and "no days" in missing.json()["detail"]
+
+
 def test_health_without_a_store_is_degraded_not_an_error(tmp_path):
     body = TestClient(api.create_app(tmp_path / "nothing")).get("/health").json()
     assert body["status"] == "degraded" and body["data_manifest_status"] == "missing" and body["sets"] == {}

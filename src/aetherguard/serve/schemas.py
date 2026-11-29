@@ -12,8 +12,8 @@ class ThresholdsOut(BaseModel):
 
 
 class StoreSet(BaseModel):
-    first_date: str
-    last_date: str
+    first_date: str | None              # None while the set has no day yet
+    last_date: str | None
     n_days: int
     n_rows: int
 
