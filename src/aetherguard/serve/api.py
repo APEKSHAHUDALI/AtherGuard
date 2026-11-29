@@ -163,7 +163,9 @@ def create_app(store_dir: Path | None = None, *, live_dir: Path | None = None, d
     app.include_router(dash_api.router)
 
     def store_of(request: Request) -> ReplayStore:
-        return request.app.state.store
+        store = request.app.state.store
+        store.refresh()                    # the daily run rewrites the manifest while the API keeps running
+        return store
 
     @app.get("/health", response_model=sc.Health)
     def health(request: Request) -> sc.Health:

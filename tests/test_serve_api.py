@@ -48,6 +48,19 @@ def test_health_reports_versions_card_hash_thresholds_and_store_status(client):
     assert body["sets"]["case_a"] == {"first_date": "2024-07-01", "last_date": "2024-07-06", "n_days": 6, "n_rows": 24}
 
 
+def test_a_store_rebuilt_while_the_api_runs_is_seen_without_a_restart(tmp_path):
+    _, root = build_store(tmp_path / "first", {"case_a": {"n_cells": 2, "n_days": 3}})
+    app_client = TestClient(api.create_app(root))
+    assert app_client.get("/health").json()["sets"]["case_a"]["n_days"] == 3
+    assert app_client.get("/risk", params={"date": "2024-07-04", "set": "case_a"}).status_code == 404
+    _, again = build_store(tmp_path / "second", {"case_a": {"n_cells": 2, "n_days": 4}})
+    import shutil
+    shutil.rmtree(root)
+    shutil.copytree(again, root)                       # the daily run rewrote the store under the running API
+    assert app_client.get("/health").json()["sets"]["case_a"]["n_days"] == 4
+    assert app_client.get("/risk", params={"date": "2024-07-04", "set": "case_a"}).status_code == 200
+
+
 def test_health_without_a_store_is_degraded_not_an_error(tmp_path):
     body = TestClient(api.create_app(tmp_path / "nothing")).get("/health").json()
     assert body["status"] == "degraded" and body["data_manifest_status"] == "missing" and body["sets"] == {}
