@@ -1,7 +1,32 @@
-# AetherGuard
+<p align="center">
+  <img src="docs/images/logo.svg" width="112" height="112" alt="AetherGuard logo">
+</p>
 
-Daily landslide early-warning maps for the Himalaya and the Western Ghats, at 5 km resolution, that check their own rain
-inputs before trusting them.
+<h1 align="center">AetherGuard</h1>
+
+<p align="center"><em>Daily landslide early-warning maps for the Himalaya and the Western Ghats, at 5 km resolution,
+that check their own rain inputs before trusting them.</em></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="license MIT">
+  <img src="https://img.shields.io/badge/python-3.13-3776ab" alt="python 3.13">
+  <img src="https://img.shields.io/badge/status-research%20prototype-d97706" alt="status: research prototype">
+</p>
+
+<p align="center">
+  <a href="#results">Results</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="reports/FINAL_REPORT.md">Final report</a> ·
+  <a href="#data-sources-and-licences">Data</a> ·
+  <a href="#citation">Cite</a>
+</p>
+
+---
+
+AetherGuard scores every 5 km cell of the Himalaya and the Western Ghats each morning for the chance of a rain-triggered
+landslide, today and for the next three days. It is built for researchers and disaster-risk teams who want warnings they
+can check: the inputs are public, every rain reading is judged before it is used, and each model change was decided on
+landslides the model never saw.
 
 > [!IMPORTANT]
 > **Research prototype.** AetherGuard has been tested on 87 recorded landslides (2018–2025) and has never been used to warn
@@ -11,8 +36,8 @@ inputs before trusting them.
 
 <p align="center"><sub>The live map of the 29 Nov 2026 run: every 0.05° cell of the domain, coloured by its alert level.</sub></p>
 
-[Final report](reports/FINAL_REPORT.md) · [Design](docs/superpowers/specs/2026-09-30-aetherguard-design.md) ·
-[Accuracy roadmap](docs/superpowers/specs/2026-11-02-aetherguard-accuracy-roadmap.md) · [Cite](#citation)
+Design documents: [system design](docs/superpowers/specs/2026-09-30-aetherguard-design.md) and
+[accuracy roadmap](docs/superpowers/specs/2026-11-02-aetherguard-accuracy-roadmap.md).
 
 ## Why it exists
 
