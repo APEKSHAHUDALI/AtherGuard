@@ -1081,7 +1081,9 @@ def run_day(day: date, cfg: dict, force: bool = False, backtest: bool = False, d
     if any(extra is None for extra in extras):       # an input lead 0's own model needs is missing: the leads' model scores it
         needed = ([intensity] if uses_intensity(model) else []) + ([static] if static is not None else [])
         lead0_why = next(s["reason"] for s in needed if s.get("reason") and not s["used"])
-        if reads_lead0_inputs(forecast_model):       # the leads' model needs the same days: both go to the incumbent
+        # the leads' model scores lead 0 unless it reads the same intensity days or its own static inputs are missing too
+        lead_ground, lead_static = (None, None) if uses_intensity(forecast_model) else static_inputs(cells, forecast_model, deps)
+        if uses_intensity(forecast_model) or (lead_static is not None and not lead_static["used"]):
             model, thresholds = incumbent, incumbent_thresholds
             lead0 = {"key": "model_config", "handed": deps.incumbent_model is not None or forecast_handed}
             label = "the incumbent model"
@@ -1089,6 +1091,8 @@ def run_day(day: date, cfg: dict, force: bool = False, backtest: bool = False, d
             model, thresholds = forecast_model, forecast_thresholds
             lead0 = {"key": forecast_key, "handed": forecast_handed}
             label = "the forecast-lead model"
+            if lead_ground is not None:                # a static-only leads' model (v4-static) joins its static inputs
+                irain = pd.concat([irain, lead_ground], axis=1)
         log.warning("lead 0 scored with %s: %s", label, lead0_why)
         intensity = {**intensity, "used": False, "fallback": f"lead 0 scored with {label}", "fallback_reason": lead0_why}
     else:

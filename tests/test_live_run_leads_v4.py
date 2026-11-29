@@ -217,9 +217,24 @@ def test_a_missing_lead_0_intensity_day_still_scores_the_leads_with_a_static_onl
                        incumbent_thresholds=H.THRESHOLDS, forecast_thresholds=H.THRESHOLDS, static_table=static_table(),
                        intensity_root=root, intensity_fetch=lambda run, days, root: {})
     summary = live_run.run_day(H.DAY, cfg, deps=deps)
-    assert summary["model"]["n_columns"] == len(H.MODEL_COLUMNS)                          # lead 0: the incumbent
-    assert summary["forecast_model"]["n_columns"] == len(H.MODEL_COLUMNS) + len(STATIC)   # the leads keep v4-static
+    assert summary["model"]["n_columns"] == len(H.MODEL_COLUMNS) + len(STATIC)   # lead 0: the leads' v4-static, not v3
+    assert "forecast_model" not in summary                                        # one model for every lead that day
     assert summary["lead_intensity"]["used"] is True
+    features = pd.read_parquet(live_run.live_root(cfg) / H.DAY.isoformat() / "features_D0.parquet")
+    assert set(STATIC) <= set(features.columns) and not set(IINT) & set(features.columns)
+    assert summary["audit"]["total_violations"] == 0, summary["audit"]
+
+
+def test_a_missing_lead_0_intensity_day_and_static_table_score_lead_0_with_the_incumbent(tmp_path, isolated_data_root):
+    cfg = H.make_cfg(tmp_path)
+    root = tmp_path / "imerg_intensity"
+    write_late_days(root, lead0_days())
+    imerg_hh._day_path(root, ii.RUN, lead0_days()[0]).unlink()
+    deps = H.make_deps(model=intensity_model(), forecast_model=static_only_model(), incumbent_model=H.tiny_model(),
+                       incumbent_thresholds=H.THRESHOLDS, forecast_thresholds=H.THRESHOLDS,
+                       intensity_root=root, intensity_fetch=lambda run, days, root: {})   # no static table either
+    summary = live_run.run_day(H.DAY, cfg, deps=deps)
+    assert summary["model"]["n_columns"] == len(H.MODEL_COLUMNS)                          # nothing else can score it
     assert summary["audit"]["total_violations"] == 0, summary["audit"]
 
 
