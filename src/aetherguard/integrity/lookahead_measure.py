@@ -21,7 +21,8 @@ the integ_ columns recomputed with the value each of those readings had as of it
                            flagged it, so it is an ordinary reading with its stored trust (it was not final, so p_fault is
                            the model's own p_cal).
 * `unconfirmed_model`      an early streak day the model flagged too: as of its own day rule E decides, which retains only
-                           readings of 20 mm or more, so it stays flagged (a reading of 20 mm or more stops the run).
+                           readings of 20 mm or more, so it stays flagged (the study refuses such a day of 20 mm or
+                           more, for which rule E would need the references; the real outputs have none).
 * `confirmed_unflagged`    days `causal_flags` unflags although their streak of identical values is complete on the day
                            (an earlier day of the streak was retained by rule S, which restarts the rule's count). They
                            carry no look-ahead; the three variants above treat them as `causal_flags` does (unconfirmed),
