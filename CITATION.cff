@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use AetherGuard, please cite it as below."
+title: "AetherGuard: sensor-integrity and landslide early-warning prototype for the Himalaya and the Western Ghats"
+type: software
+authors:
+  - given-names: Sujan Kumar
+    family-names: B
+  - given-names: Apeksha Sanjay
+    family-names: Hudali
+version: 0.1.0
+date-released: 2026-11-29
+license: MIT
+repository-code: "https://github.com/BSujanK/AtherGuard"
+keywords:
+  - landslide
+  - early warning
+  - remote sensing
+  - IMERG
+  - rain gauges
+  - Himalaya
+  - Western Ghats

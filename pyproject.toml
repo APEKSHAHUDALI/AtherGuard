@@ -1,11 +1,15 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "aetherguard"
 version = "0.1.0"
 description = "AetherGuard: sensor-integrity and landslide / extreme-weather early-warning prototype"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "B Sujan Kumar" }, { name = "Apeksha Sanjay Hudali" }]
 requires-python = ">=3.13,<3.14"
 dependencies = [
   "numpy>=2.2",
