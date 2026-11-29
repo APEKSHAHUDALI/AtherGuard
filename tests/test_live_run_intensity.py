@@ -2,6 +2,7 @@
 the forecast leads by a model without them, the fallback while a day is missing, and the live day fetch."""
 from __future__ import annotations
 
+import hashlib
 from datetime import date
 
 import lightgbm as lgb
@@ -184,7 +185,9 @@ def promotable(tmp_path, adopt: bool):
     out = w3.output_dir(study)
     model = intensity_model()
     model.save(out / w3.MODEL_SUBDIR / study["challenger"])
-    (out / w3.HELDOUT).write_text('{"decision": {"adopt": %s}}' % ("true" if adopt else "false"), encoding="utf-8")
+    card = hashlib.sha256((out / w3.MODEL_SUBDIR / study["challenger"] / "card.json").read_bytes()).hexdigest()
+    (out / w3.HELDOUT).write_text('{"decision": {"adopt": %s}, "provenance": {"card_sha256": "%s"}}'
+                                  % ("true" if adopt else "false", card), encoding="utf-8")
     (out / w3.DEV_RESULTS).write_text('{"candidates": {"%s": {"columns": []}}}' % study["challenger"], encoding="utf-8")
     return study
 
@@ -216,6 +219,25 @@ def test_a_promotion_that_fails_part_way_leaves_nothing_behind(tmp_path, isolate
     assert not (tmp_path / "hazard_model_test_live.yaml").exists()
     dev.write_text(saved, encoding="utf-8")
     assert promote.promote(study, "model_test_live", configs_dir=tmp_path).is_dir()   # a retry works without cleaning up
+
+
+def test_an_adoption_record_of_other_model_files_is_refused(tmp_path, isolated_data_root):
+    import hashlib
+    from aetherguard.hazard import promote
+    from aetherguard.hazard import v4_int as w3
+    study = promotable(tmp_path, adopt=False)
+    source = w3.output_dir(study) / w3.MODEL_SUBDIR / study["challenger"]
+    record = tmp_path / "look.json"
+    record.write_text('{"decision": {"adopt": true}, "model_sha256": {"card.json": "0"}}', encoding="utf-8")
+    with pytest.raises(promote.NotAdoptedError, match="other model files"):
+        promote.promote(study, "model_test_live", configs_dir=tmp_path, heldout=record, report_stem="phase8_leads_v5_heldout")
+    record.write_text('{"decision": {"adopt": true}}', encoding="utf-8")                  # names no model files at all
+    with pytest.raises(promote.NotAdoptedError, match="does not identify"):
+        promote.promote(study, "model_test_live", configs_dir=tmp_path, heldout=record, report_stem="phase8_leads_v5_heldout")
+    card = hashlib.sha256((source / "card.json").read_bytes()).hexdigest()
+    record.write_text('{"decision": {"adopt": true}, "preflight": {"model_sha256": {"card.json": "%s"}}}' % card, encoding="utf-8")
+    assert promote.promote(study, "model_test_live", configs_dir=tmp_path, heldout=record,
+                           report_stem="phase8_leads_v5_heldout").is_dir()
 
 
 def test_a_challenger_its_look_did_not_adopt_is_never_promoted(tmp_path, isolated_data_root):
@@ -311,7 +333,10 @@ def test_a_challenger_adopted_by_another_studys_look_is_promoted_from_that_recor
     record.write_text('{"decision": {"adopt": false}}', encoding="utf-8")
     with pytest.raises(promote.NotAdoptedError):
         promote.promote(study, "model_test_live", configs_dir=tmp_path, heldout=record, report_stem="phase8_leads_v5_heldout")
-    record.write_text('{"decision": {"adopt": true}}', encoding="utf-8")
+    from aetherguard.hazard import v4_int as w3
+    card = (w3.output_dir(study) / w3.MODEL_SUBDIR / study["challenger"] / "card.json").read_bytes()
+    record.write_text('{"decision": {"adopt": true}, "preflight": {"model_sha256": {"card.json": "%s"}}}'
+                      % hashlib.sha256(card).hexdigest(), encoding="utf-8")
     target = promote.promote(study, "model_test_live", configs_dir=tmp_path, heldout=record, report_stem="phase8_leads_v5_heldout")
     config = tmp_path / "hazard_model_test_live.yaml"
     assert hazard_config(config)["cv_report_stem"] == "phase8_leads_v5_heldout"

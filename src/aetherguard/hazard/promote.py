@@ -22,6 +22,7 @@ import sys
 from pathlib import Path
 
 from ..config import PROJECT_ROOT, data_root
+from ..manifest import sha256_file
 from . import model as hm
 from . import v4_int as study_runner
 from .freeze import default_external_files, write_freeze
@@ -32,6 +33,23 @@ COPIED = (hm.MODEL_FILE, hm.CALIBRATOR_FILE, hm.REGION_CALIBRATOR_FILE, hm.CARD_
 
 class NotAdoptedError(RuntimeError):
     """The study's own held-out look did not adopt the challenger (or was not taken)."""
+
+
+def check_binding(record: dict, source: Path, path: Path) -> None:
+    """The adoption record must name the files it adopted, and they must be the challenger's files in `source`: its
+    `model_sha256` (top level or in `preflight`, per file name, as live.leads_v5_heldout writes it) or its
+    `provenance.card_sha256` (as hazard.v4_int writes it)."""
+    digests = dict(record.get("model_sha256") or (record.get("preflight") or {}).get("model_sha256") or {})
+    card = (record.get("provenance") or {}).get("card_sha256")
+    if card:
+        digests.setdefault(hm.CARD_FILE, card)
+    if not digests:
+        raise NotAdoptedError(f"{hm.display_path(path)} does not identify the model files it adopted: nothing is promoted")
+    wrong = [file for file, digest in digests.items()
+             if not (source / file).is_file() or sha256_file(source / file) != digest]
+    if wrong:
+        raise NotAdoptedError(f"{hm.display_path(path)} adopted other model files than {hm.display_path(source)} "
+                              f"({', '.join(sorted(wrong))} differ): nothing is promoted")
 
 
 def promote(study: dict, name: str, configs_dir: Path | None = None, heldout: Path | None = None,
@@ -46,6 +64,7 @@ def promote(study: dict, name: str, configs_dir: Path | None = None, heldout: Pa
     if not heldout.is_file() or json.loads(heldout.read_text(encoding="utf-8"))["decision"]["adopt"] is not True:
         raise NotAdoptedError(f"{hm.display_path(heldout)} does not adopt {study['challenger']}: nothing is promoted")
     source = out / study_runner.MODEL_SUBDIR / study["challenger"]
+    check_binding(json.loads(heldout.read_text(encoding="utf-8")), source, heldout)
     target = data_root() / "processed" / "hazard" / name
     if target.exists():
         raise FileExistsError(f"{target} exists; a live model directory is never overwritten")
