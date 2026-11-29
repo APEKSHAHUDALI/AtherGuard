@@ -110,6 +110,13 @@ def test_wet_of_the_ensemble_mean_source_is_the_ensemble_p90():
     assert np.allclose(fc.scenario_fields(lead, 5.0)["wet"], 9.0)
 
 
+def test_a_mapped_lead_takes_its_wet_spread_on_the_mapped_scale():
+    products = {"ecmwf_ens_mean": product(4.0, p90=9.0, mean=4.0)}
+    lead = fc.resolve_lead(products, choice(mapped=True, source="ecmwf_ens_mean"), DoubleMaps(), 1)
+    assert np.allclose(lead.days, 8.0)
+    assert np.allclose(fc.scenario_fields(lead, 5.0)["wet"], 18.0)  # the mapped p90, not mapped mean + raw spread (13)
+
+
 def test_wet_without_an_ensemble_scales_the_forecast_by_the_high_factor():
     lead = fc.resolve_lead({"gfs": product(2.0)}, fc.GFS_EVERYWHERE, None, 3)
     scenes = fc.scenario_fields(lead, hi_factor=4.1)

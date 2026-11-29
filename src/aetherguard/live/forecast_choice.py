@@ -185,7 +185,11 @@ def resolve_lead(products: dict[str, ProductDay], choice: ForecastChoice, maps, 
                                     else q[:lead].astype(np.float32)) for name, q in product.quantiles.items()}
             spread = None
             if is_ecmwf(config.source) and product.p90 is not None and product.mean is not None:
-                raw = np.maximum(product.p90[:lead] - product.mean[:lead], 0.0).astype(np.float32)
+                p90, mean = product.p90[:lead].astype(np.float32), product.mean[:lead].astype(np.float32)
+                if config.mapped:          # the spread on the scale of `days`: both ends through the same maps
+                    p90 = np.stack([maps.apply(config.source, k + 1, p90[k]) for k in range(lead)])
+                    mean = np.stack([maps.apply(config.source, k + 1, mean[k]) for k in range(lead)])
+                raw = np.maximum(p90 - mean, 0.0).astype(np.float32)
                 spread = raw if np.isfinite(raw).all() else None
             return LeadField(lead, config, fallback and config != choice.leads[lead], product.cycle, days, spread, scenarios)
     return None
