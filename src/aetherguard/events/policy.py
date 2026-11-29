@@ -11,6 +11,7 @@ from ..grid import region_labels
 
 # A trigger text containing any of these words is rain-class (design D2); "flooding" deliberately is not.
 _RAIN_WORDS = ("rain", "downpour", "monsoon", "cyclone")
+_RAIN_TOKEN = re.compile(r"(?:%s)(?:s|fall|falls|y|storm|storms)?" % "|".join(_RAIN_WORDS))
 _CONSTRUCTION_MINING = frozenset({"construction", "mining", "quarry", "construction_mining"})
 _SNOW = frozenset({"snowfall", "snowmelt", "snowfall_snowmelt", "freeze_thaw"})
 
@@ -27,7 +28,7 @@ def normalize_trigger(raw) -> str:
     text = re.sub(r"[\s_\-]+", "_", str(raw).strip().lower()).strip("_")
     if text in ("", "unknown"):
         return "unknown"
-    if any(word in text for word in _RAIN_WORDS):
+    if any(_RAIN_TOKEN.fullmatch(token) for token in text.split("_")):     # whole words: not drainage, terrain, train
         return "rain"
     if text == "earthquake":
         return "earthquake"

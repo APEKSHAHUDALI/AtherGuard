@@ -21,6 +21,8 @@ from aetherguard.events import policy
     ("Heavy Rainfall", "rain"), ("rainfall", "rain"), ("Monsoon rains", "rain"), ("heavy-rain storm", "rain"),
     ("Tropical Cyclone Amphan", "rain"), ("cyclone_winds", "rain"), ("DOWNPOUR_AND_FLOODING", "rain"),
     ("Flooding", "other"), ("Tropical Storm", "other"), ("dam_embankment_collapse", "other"),
+    ("drainage_failure", "other"), ("blocked drain", "other"), ("terrain collapse", "other"),   # 'rain' inside a word
+    ("train vibration", "other"), ("Rainstorm", "rain"), ("rainy_season", "rain"),
 ])
 def test_normalize_trigger(raw, expected):
     assert policy.normalize_trigger(raw) == expected
