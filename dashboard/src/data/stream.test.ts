@@ -166,6 +166,7 @@ describe('connectStream', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['grid'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['cell'] })
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['history'] })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['sensors'] })        // a rerun of the day rewrites its gauges
 
     invalidate.mockClear()
     last().emit('sources', '{}')
