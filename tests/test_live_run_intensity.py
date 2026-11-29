@@ -202,6 +202,22 @@ def test_an_adopted_challenger_is_copied_and_frozen_under_its_own_name(tmp_path,
         promote.promote(study, "model_test_live", configs_dir=tmp_path)
 
 
+def test_a_promotion_that_fails_part_way_leaves_nothing_behind(tmp_path, isolated_data_root):
+    from aetherguard.config import data_root
+    from aetherguard.hazard import promote
+    from aetherguard.hazard import v4_int as w3
+    study = promotable(tmp_path, adopt=True)
+    dev = w3.output_dir(study) / w3.DEV_RESULTS
+    saved = dev.read_text(encoding="utf-8")
+    dev.unlink()                                                     # a step after the copy fails
+    with pytest.raises(Exception):
+        promote.promote(study, "model_test_live", configs_dir=tmp_path)
+    assert not (data_root() / "processed" / "hazard" / "model_test_live").exists()
+    assert not (tmp_path / "hazard_model_test_live.yaml").exists()
+    dev.write_text(saved, encoding="utf-8")
+    assert promote.promote(study, "model_test_live", configs_dir=tmp_path).is_dir()   # a retry works without cleaning up
+
+
 def test_a_challenger_its_look_did_not_adopt_is_never_promoted(tmp_path, isolated_data_root):
     from aetherguard.hazard import promote
     with pytest.raises(promote.NotAdoptedError):

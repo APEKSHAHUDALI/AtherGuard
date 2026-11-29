@@ -55,20 +55,25 @@ def promote(study: dict, name: str, configs_dir: Path | None = None, heldout: Pa
     config = Path(configs_dir or PROJECT_ROOT / "configs") / f"hazard_{name}.yaml"
     if config.exists():
         raise FileExistsError(f"{config} exists")
+    dev = study_runner.load_dev_results(study)                       # everything that can fail before anything is written
+    selected = {"name": study["challenger"], **dev["candidates"][study["challenger"]]}
     target.mkdir(parents=True)
-    for file in COPIED:
-        if (source / file).is_file():
-            shutil.copy2(source / file, target / file)
-    shutil.copytree(source / hm.ENSEMBLE_DIR, target / hm.ENSEMBLE_DIR)
-    dev = study_runner.load_dev_results(study)
-    dump_json(target / "cv_results.json", {"promoted_from": hm.display_path(source), "heldout": hm.display_path(heldout),
-                                           **dev, "selected": {"name": study["challenger"],
-                                                               **dev["candidates"][study["challenger"]]}})
-    config.write_text(f"# The live copy of {study['challenger']}, adopted on its held-out look ({report.name}); written by\n"
-                      f"# python -m aetherguard.hazard.promote. The live run reads only model_dir; the freeze also covers\n"
-                      f"# this file and the report named by cv_report_stem.\n"
-                      f"model_dir: {name}\ncv_report_stem: {stem}\n", encoding="utf-8")
-    write_freeze(target, default_external_files(config))
+    try:
+        for file in COPIED:
+            if (source / file).is_file():
+                shutil.copy2(source / file, target / file)
+        shutil.copytree(source / hm.ENSEMBLE_DIR, target / hm.ENSEMBLE_DIR)
+        dump_json(target / "cv_results.json", {"promoted_from": hm.display_path(source), "heldout": hm.display_path(heldout),
+                                               **dev, "selected": selected})
+        config.write_text(f"# The live copy of {study['challenger']}, adopted on its held-out look ({report.name}); written by\n"
+                          f"# python -m aetherguard.hazard.promote. The live run reads only model_dir; the freeze also covers\n"
+                          f"# this file and the report named by cv_report_stem.\n"
+                          f"model_dir: {name}\ncv_report_stem: {stem}\n", encoding="utf-8")
+        write_freeze(target, default_external_files(config))
+    except BaseException:                                            # no half-built live directory: a retry starts clean
+        shutil.rmtree(target, ignore_errors=True)
+        config.unlink(missing_ok=True)
+        raise
     return target
 
 
