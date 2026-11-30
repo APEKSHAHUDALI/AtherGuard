@@ -8,95 +8,113 @@
 that check their own rain inputs before trusting them.</em></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/license-MIT-2ea44f" alt="license MIT">
-  <img src="https://img.shields.io/badge/python-3.13-3776ab" alt="python 3.13">
-  <img src="https://img.shields.io/badge/status-research%20prototype-d97706" alt="status: research prototype">
+  <a href="https://github.com/BSujanK/AtherGuard/actions/workflows/tests.yml"><img src="https://github.com/BSujanK/AtherGuard/actions/workflows/tests.yml/badge.svg" alt="tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/BSujanK/AtherGuard" alt="licence"></a>
+  <img src="https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2FBSujanK%2FAtherGuard%2Fmain%2Fpyproject.toml" alt="Python version from pyproject.toml">
+  <a href="https://github.com/BSujanK/AtherGuard/commits/main"><img src="https://img.shields.io/github/last-commit/BSujanK/AtherGuard" alt="last commit"></a>
 </p>
-
-<p align="center">
-  <a href="#results">Results</a> ·
-  <a href="#how-it-works">How it works</a> ·
-  <a href="reports/FINAL_REPORT.md">Final report</a> ·
-  <a href="#data-sources-and-licences">Data</a> ·
-  <a href="#citation">Cite</a>
-</p>
-
----
 
 AetherGuard scores every 5 km cell of the Himalaya and the Western Ghats each morning for the chance of a rain-triggered
-landslide, today and for the next three days. It is built for researchers and disaster-risk teams who want warnings they
-can check: the inputs are public, every rain reading is judged before it is used, and each model change was decided on
-landslides the model never saw.
+landslide, today and for the next three days. It is for researchers and disaster-risk teams who want warnings they can check.
+
+- **Checks its rain before using it.** Gauge readings get a trust score, and missing or contradictory data escalate an alert
+  instead of staying quiet ([how it works](docs/architecture.md)).
+- **Today and three days ahead.** 36,792 cells from NASA IMERG satellite rain, plus GFS and ECMWF forecast rain for D+1 to D+3.
+- **Decided on landslides it never saw.** Each model change passed a rule written before its one held-out look ([results](#results)).
+- **Every alert says why.** A level, a data confidence, the top model inputs and the rain sources side by side.
 
 > [!IMPORTANT]
-> **Research prototype.** AetherGuard has been tested on 87 recorded landslides (2018–2025) and has never been used to warn
-> anyone. Its alert levels were validated on June to September only. Do not use it to issue public warnings.
+> **Research prototype.** Tested on 87 recorded landslides (2018–2025) and never used to warn anyone. Its alert levels were
+> validated on June to September only. Do not use it to issue public warnings.
+
+## Results
 
 ![The live map on 29 Nov 2026: 36,792 cells scored, Emergency cells in the Nilgiris and the Western Ghats](docs/images/live-map.png)
 
-<p align="center"><sub>The live map of the 29 Nov 2026 run: every 0.05° cell of the domain, coloured by its alert level.</sub></p>
+Each change was compared with the model it would replace at the same alert burden, on held-out landslides:
 
-Design documents: [system design](docs/superpowers/specs/2026-09-30-aetherguard-design.md) and
-[accuracy roadmap](docs/superpowers/specs/2026-11-02-aetherguard-accuracy-roadmap.md).
-
-## Why it exists
-
-Global rain products miss the extreme orographic rain that triggers landslides in India. On 30 July 2024, the day of the
-Wayanad landslides, the IMD gauge grid recorded 179 mm at Wayanad, while CHIRPS recorded 0 mm and ERA5 about 67 mm. The few
-real rain gauges are also sometimes silently faulty. AetherGuard addresses both: it judges every rain reading before using
-it, and an alert escalates when its data are missing or contradictory instead of staying quiet.
-
-## What it does
-
-- **Scores 36,792 cells every morning.** At 11:00 IST it runs on NASA IMERG satellite rain, with the IMD real-time grid and
-  rain gauges as a cross-check.
-- **Forecasts three days ahead.** GFS and ECMWF forecast rain give D+1 to D+3 alerts.
-- **Judges its own inputs.** A sensor-integrity engine (rules, a LightGBM fault model and an arbiter that keeps genuine
-  cloudbursts) gives each gauge reading a trust score.
-- **Gives four alert levels with reasons.** Normal, Watch, Warning or Emergency, each with a data confidence (High, Degraded
-  or Insufficient), the top model inputs, and the rain sources side by side.
-- **Audits every published day.** An independent re-derivation checks each published day; a run that breaks a rule is
-  reported, not hidden.
-- **Serves a local dashboard and API.** A 3D map, an alert feed with explanations, and sensor and source health.
-
-![Alert detail for Coonoor on 29 Nov 2026](docs/images/alert-detail.png)
+| Change | Compared with | Held-out test | Outcome | Report |
+|---|---|---|---|---|
+| v4 model for today's alerts | v4-int, the model then live | 2018–2025, 87 independent slides | Adopted: no detection lower, one higher | [phase7](reports/phase7_static_susceptibility.md) |
+| v4-static for the D+1 to D+3 forecasts | v3 forecast leads | 2025, after a 2022–2024 gate | Adopted: gate passed, no-harm veto not triggered | [phase8 leads](reports/phase8_leads_v5_heldout.md) |
+| No uncertain-high raise in October–December | Current levels, raise on all year | Oct–Dec 2018–2025 | Adopted: Watch cut 26% (Himalaya), 25% (Western Ghats), 0 of 3 slides lost | [phase8 year-round](reports/phase8_year_round.md) |
+| Forecast leads with rain intensity (v4) | v3 forecast leads | 2021–2024 | Not adopted: 9 of 12 rows higher, 2 lower | [phase8 leads v4](reports/phase8_leads_v4_heldout.md) |
 
 ## Quick start
 
-Python 3.13 and, for the dashboard, Node.js 24.
+Python 3.13. Tested on Windows in a fresh clone with no data; on Linux or macOS use `.venv/bin/python`.
 
 ```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install -e ".[serve,audit,dev]"   # Linux/macOS: .venv/bin/python
-.venv/Scripts/python -m pytest -W error                        # offline tests on synthetic fixtures
+git clone https://github.com/BSujanK/AtherGuard.git && cd AtherGuard
+py -3.13 -m venv .venv                     # Linux/macOS: python3.13 -m venv .venv
+.venv/Scripts/python -m pip install -e ".[serve,audit,live,challengers,dev]"
+.venv/Scripts/python -m pytest -q tests/test_live_run_scenarios.py
 ```
 
-The tests need no data. Running the live chain needs the data tree under `data/` (git-ignored, built by the pipeline
-stages) and a NASA Earthdata login for IMERG in `~/_netrc` (Windows) or `~/.netrc`.
+That last command runs the whole daily chain (ingest, scoring, forecast scenarios, alerts, audit) on synthetic sources:
+
+```text
+..............                                                           [100%]
+14 passed in 10.42s
+```
+
+The full suite is `.venv/Scripts/python -m pytest -W error` (about 3,200 tests, offline, no data needed).
+
+## Usage
+
+The commands below need the data tree under `data/` (git-ignored, built by the pipeline) and, for the IMERG downloads, a
+NASA Earthdata login in `~/_netrc` (Windows) or `~/.netrc`. They were not run in the clean environment above.
+
+### Run the daily alerts
 
 ```bash
-.venv/Scripts/python -m aetherguard.live run                   # today's run into data/live/<date>/
-.venv/Scripts/python -m aetherguard.serve.api --port 8790      # API and dashboard on http://127.0.0.1:8790
+.venv/Scripts/python -m aetherguard.live run                        # today's run into data/live/<date>/
+.venv/Scripts/python -m aetherguard.live run --date 2026-11-28 --backtest --force   # recompute a past day
+```
+
+A run writes `run.json`, alert tables for each lead, a bulletin, and an independent audit of the day.
+`scripts/install_daily_task.ps1` schedules it for 11:00 IST.
+
+### Open the dashboard and the API
+
+```bash
+powershell -File scripts/start_dashboard.ps1                        # build if needed, start the API, open the browser
+.venv/Scripts/python -m aetherguard.serve.api --port 8790           # the API alone, on http://127.0.0.1:8790
+```
+
+The dashboard shows a 3D map, an alert feed with explanations, and sensor and source health. The API is read-only and
+binds to `127.0.0.1`; its routes are listed at `/docs`.
+
+![Alert detail for Coonoor on 29 Nov 2026](docs/images/alert-detail.png)
+
+### Rebuild the pipeline
+
+```bash
+.venv/Scripts/python -m aetherguard.pipeline status                 # each stage: outputs present, manifest, last run
+.venv/Scripts/python -m aetherguard.pipeline run --dry-run          # what would run, be reused or be skipped
+.venv/Scripts/python -m aetherguard.pipeline run --only corrector --force
+```
+
+Frozen outputs (splits, samples, feature stores, models) are checksummed and replaced only by their stage's `--force`.
+
+### Verify alerts against reported landslides
+
+```bash
+.venv/Scripts/python -m aetherguard.verify baseline                 # reports/phase7_verification_baseline.{json,md}
+.venv/Scripts/python -m aetherguard.verify ledger                   # reports/live_verification.{json,md}
 ```
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    subgraph Sources
-        IMERG[NASA IMERG<br/>Late + Early]
-        FC[GFS + ECMWF<br/>forecast rain]
-        IMD[IMD real-time<br/>gauge grid]
-        GH[Rain gauges]
-        DEM[Terrain and<br/>static layers]
-    end
-    IMERG --> F[Features per cell and day]
-    DEM --> F
-    GH --> I[Sensor integrity<br/>trust per reading]
+    IMERG[NASA IMERG<br/>Late + Early] --> F[Features per cell and day]
+    DEM[Terrain and<br/>static layers] --> F
+    GH[Rain gauges] --> I[Sensor integrity<br/>trust per reading]
     I --> C[Data confidence]
-    IMD --> C
+    IMD[IMD real-time<br/>gauge grid] --> C
     F --> M0[v4 model<br/>today, 41 inputs]
-    FC --> M1[v4-static model<br/>D+1 to D+3, 35 inputs]
+    FC[GFS + ECMWF<br/>forecast rain] --> M1[v4-static model<br/>D+1 to D+3, 35 inputs]
     F --> M1
     M0 --> A[Alert engine]
     M1 --> A
@@ -105,84 +123,40 @@ flowchart LR
     AU --> O[Bulletin, API, dashboard]
 ```
 
-1. **Ingest.** Each source is fetched, checked for freshness and aligned to the IMD rain day (08:30 to 08:30 IST).
-2. **Integrity.** Gauge readings are scored for faults (stuck, zero, spikes, scale drift). Trusted readings feed the data
-   confidence.
-3. **Hazard.** LightGBM models with monotone constraints (more rain or steeper slope never lowers risk), a 20-model ensemble
-   for the uncertainty band, and calibration per region.
-4. **Alerts.** Risk thresholds set the levels. A rain rule, hysteresis, a blind-sensor escalation and a confidence check
-   are applied on top, and every cell gets its reasons. From October to December the uncertain-high raise to Watch is off.
-5. **Audit and publish.** The day is re-derived from its stored inputs, then written as `run.json`, alert tables, a
-   bulletin and the API's store.
+The models are LightGBM with monotone constraints (more rain or a steeper slope never lowers risk), a 20-model ensemble
+for the uncertainty band and calibration per region. Rules on top add a rain trigger, hysteresis and a blind-sensor
+escalation. Every published day is re-derived by an independent audit. Details: [docs/architecture.md](docs/architecture.md).
 
-Code layout: `src/aetherguard/` holds one package per stage (`ingest`, `integrity`, `features`, `hazard`, `alerts`, `live`,
-`verify`, `serve`, …), with their order in `configs/pipeline.yaml`. The dashboard (React, Vite, three.js) is in
-`dashboard/`.
+## Documentation
 
-## Results
-
-Every model change was decided by a rule written before its single held-out test, on landslides it never trained on.
-Development uses 2007–2017 with year-blocked cross-validation.
-
-| Change | Held-out test | Outcome | Report |
-|---|---|---|---|
-| v4 model for today's alerts | 2018–2025, 87 independent slides | Adopted | [phase7_static_susceptibility](reports/phase7_static_susceptibility.md) |
-| v4-static for the D+1 to D+3 forecasts | Development gate 2022–2024, then 2025 | Adopted | [phase8_leads_v5_heldout](reports/phase8_leads_v5_heldout.md) |
-| No uncertain-high raise in October–December | Oct–Dec 2018–2025 | Adopted: Watch cut by 26% (Himalaya) and 25% (Western Ghats), none of the 3 test slides lost | [phase8_year_round](reports/phase8_year_round.md) |
-| Forecast leads with rain intensity (v4) | 2021–2024 | Not adopted: two rows one slide lower | [phase8_leads_v4_heldout](reports/phase8_leads_v4_heldout.md) |
-
-Every number in `reports/` is generated from a result file; the reports state their own caveats.
+- [Architecture](docs/architecture.md): the daily run step by step, the offline pipeline, the code layout
+- [Running AetherGuard](docs/running.md): every command for the pipeline, the live run, the dashboard and the tests
+- [Data sources and licences](docs/data.md): each input, its use and its terms
+- [Final report](reports/FINAL_REPORT.md): all phases with their numbers, generated from the result files
+- Design: [system design](docs/superpowers/specs/2026-09-30-aetherguard-design.md),
+  [accuracy roadmap](docs/superpowers/specs/2026-11-02-aetherguard-accuracy-roadmap.md)
 
 ## Limitations
 
-- **Little ground truth.** The held-out set is 92 records of 87 independent slides, 63 short of the 150 the project set
-  as its target ([phase7_heldout_expanded](reports/phase7_heldout_expanded.md)). Detection rates carry wide intervals.
-- **Reported landslides are biased.** Catalogued slides cluster near roads and towns, so precision is relative between
-  models of the same alert burden, not an absolute false-alarm rate.
-- **Validated season.** The model and levels were validated on June to September. Every run marks days outside it, and
-  the dashboard says so on each alert.
-- **Gauge coverage.** The public gauge network has almost no usable 2026 rain for the domain, so most cells rely on the
-  two gridded sources.
-- **Satellite rain under-reads extremes.** The 30 July 2024 Wayanad case above shows the scale of the gap.
+- **Little ground truth.** The held-out set is 92 records of 87 independent slides, 63 short of the project's target of 150
+  ([phase7_heldout_expanded](reports/phase7_heldout_expanded.md)), so detection rates carry wide intervals.
+- **Reported landslides are biased** toward roads and towns. Precision is relative between models at the same alert
+  burden, not an absolute false-alarm rate.
+- **Validated season.** Levels were validated on June to September; runs outside it are marked on every alert.
+- **Thin gauge coverage and satellite under-reading.** On 30 July 2024, the day of the Wayanad landslides, the IMD gauge
+  grid recorded 179 mm at Wayanad, CHIRPS 0 mm and ERA5 about 67 mm.
+- **Data terms.** Inputs keep their own licences ([docs/data.md](docs/data.md)); the Nepal BIPAD register has none and is
+  never committed.
 
-## Running it
+## Contributing
 
-| Task | Command |
-|---|---|
-| Pipeline state, dry run | `python -m aetherguard.pipeline status`, `python -m aetherguard.pipeline run --dry-run` |
-| Rebuild a stage | `python -m aetherguard.pipeline run --only <stage> --force` |
-| Today's live run | `python -m aetherguard.live run` (scheduled daily at 11:00 IST by `scripts/install_daily_task.ps1`) |
-| Verification | `python -m aetherguard.verify baseline`, `python -m aetherguard.verify ledger` |
-| Dashboard | `powershell -File scripts/start_dashboard.ps1` (builds if needed, starts the API, opens the browser) |
-| Dashboard development | `cd dashboard && npm ci && npm run dev`, `npm run test`, `npm run build` |
-| Tests on real data or the network | `python -m pytest -m realdata`, `python -m pytest -m live` |
-
-Frozen outputs (splits, samples, feature stores, integrity tables, models) are checksummed and are only replaced with the
-owning stage's `--force`. The API is read-only and binds to `127.0.0.1`. Dates are IST.
-
-## Data sources and licences
-
-| Source | Used for | Terms |
-|---|---|---|
-| NASA IMERG (GPM) | Daily and half-hourly rain | NASA open data (Earthdata login) |
-| NOAA GFS | Forecast rain | Public domain |
-| ECMWF IFS open data | Forecast rain and ensemble | CC BY 4.0 |
-| IMD gridded and real-time rainfall | Rain, confidence cross-check | IMD data terms; verify before redistribution |
-| NOAA GHCN-Daily | Rain gauges | Public domain |
-| CHIRPS v2.0 | Historical rain | See chc.ucsb.edu/data/chirps |
-| Copernicus DEM GLO-90 | Terrain | Free with attribution (ESA / Copernicus) |
-| ESA WorldCover, SoilGrids, OpenStreetMap roads | Static inputs | CC BY 4.0; CC BY 4.0; ODbL |
-| NASA Global Landslide Catalog, COOLR, NSIDC High Mountain Asia | Landslide records | NASA / NSIDC terms |
-| GeoNames, OpenStreetMap Nominatim | Place names, geocoding | CC BY 4.0; ODbL |
-| geoBoundaries | District boundaries | ODbL (India), public domain (Nepal), CC BY 3.0 (Bhutan) |
-
-The Nepal BIPAD register has no stated licence: its rows stay local and are never committed, and decisions rest on the
-licence-clean records. Each run records every downloaded file with its source, URL and licence in a local manifest.
+Issues and pull requests are welcome. Work on a branch, and keep `pytest -W error` and the dashboard's `npm run test`
+passing (the [tests workflow](.github/workflows/tests.yml) runs both). Changes to alert rules or thresholds must come with
+a comparison at the same alert burden on development seasons (`aetherguard.verify`).
 
 ## Citation
 
-If you use AetherGuard, cite it with the metadata in [`CITATION.cff`](CITATION.cff) (GitHub shows it under
-"Cite this repository").
+Cite AetherGuard with the metadata in [`CITATION.cff`](CITATION.cff) (GitHub shows it under "Cite this repository"):
 
 ```bibtex
 @software{aetherguard2026,
@@ -203,4 +177,4 @@ If you use AetherGuard, cite it with the metadata in [`CITATION.cff`](CITATION.c
 
 ## License
 
-[MIT](LICENSE) © 2026 B Sujan Kumar and Apeksha Sanjay Hudali. The data sources keep their own terms (above).
+[MIT](LICENSE) © 2026 B Sujan Kumar and Apeksha Sanjay Hudali. The data sources keep their own terms.
