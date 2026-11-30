@@ -1,5 +1,7 @@
 # W3: rain-intensity inputs (pre-declared)
 
+> **Status on 2026-11-30:** Adopted: v4-int, read with a one-day lag (reports/phase7_rain_intensity.md). Where the code now differs from this document: [drift report](../../egm/2026-11-30_DRIFT_REPORT.md#2026-11-06-aetherguard-w3-rain-intensitymd).
+
 Date: 2026-11-06. Status: pre-declared before any result. Roadmap §4 W3 (with the model retrain of W6 limited to the
 new inputs). Pilot evidence: half-hourly IMERG V07 domain subsets by OPeNDAP, about 89 KB and 0.63 s each at 4
 connections, 0 failures in 56; Early (HHE) lags about 4.6 h, Late (HHL) about 14.6 h; no server-side max product.

@@ -38,7 +38,8 @@ corrector tables, models) are checksummed and replaced only by the owning stage'
 
 Development uses 2007–2017 with year-blocked cross-validation. Each change has a rule written before its single look at
 held-out landslides (2018–2025), and the look is recorded once. The decisions and their reports are listed in the
-[README](../README.md#results) and gathered in [the final report](../reports/FINAL_REPORT.md); the design is in
+[README](../README.md#results), each with its report in `reports/`; [the final report](../reports/FINAL_REPORT.md)
+covers the offline phases 0-4. The design is in
 [the system design](superpowers/specs/2026-09-30-aetherguard-design.md) and
 [the accuracy roadmap](superpowers/specs/2026-11-02-aetherguard-accuracy-roadmap.md).
 

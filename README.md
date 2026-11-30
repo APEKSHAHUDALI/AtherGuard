@@ -128,7 +128,8 @@ escalation. Every published day is re-derived by an independent audit. Details: 
 - [Architecture](docs/architecture.md): the daily run step by step, the offline pipeline, the code layout
 - [Running AetherGuard](docs/running.md): every command for the pipeline, the live run, the dashboard and the tests
 - [Data sources and licences](docs/data.md): each input, its use and its terms
-- [Final report](reports/FINAL_REPORT.md): all phases with their numbers, generated from the result files
+- [Final report](reports/FINAL_REPORT.md): the offline phases 0-4 (integrity engine, corrector, first hazard models, alerts), generated from the result files; the live-model decisions are in the reports linked under [Results](#results)
+- [Drift report](docs/egm/2026-11-30_DRIFT_REPORT.md): where the code now differs from each design document
 - Design: [system design](docs/superpowers/specs/2026-09-30-aetherguard-design.md),
   [accuracy roadmap](docs/superpowers/specs/2026-11-02-aetherguard-accuracy-roadmap.md)
 

@@ -1,5 +1,7 @@
 # AetherGuard W8 - always-on host: decision document
 
+> **Status on 2026-11-30:** Decision document only; nothing launched or built. Where the code now differs from this document: [drift report](../../egm/2026-11-30_DRIFT_REPORT.md#2026-11-07-aetherguard-w8-always-on-hostmd).
+
 Date: 2026-11-07. Status: DECISION DOCUMENT ONLY. Nothing has been launched, created or configured in any cloud, and no
 cloud CLI was run. Every price below was read from a web page on 2026-11-07 (sources in section 9); anything I could not
 confirm on an official page is marked **[unverified]**. Roadmap context: W8 in

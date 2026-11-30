@@ -1,5 +1,7 @@
 # AetherGuard: live-ready best model, daily live run, AWS application (Stage A) — design spec
 
+> **Status on 2026-11-30:** Built and running daily. The live models are now v4 for today and v4-static for D+1 to D+3, with the October-December treatment. Where the code now differs from this document: [drift report](../../egm/2026-11-30_DRIFT_REPORT.md#2026-10-14-aetherguard-live-global-designmd).
+
 Date: 2026-10-14. Status: approved in conversation ("go for it"), awaiting review of this written spec. No git in this project.
 Parent work: `docs/superpowers/specs/2026-09-30-aetherguard-design.md`, `docs/phase1-design.md` … `docs/phase4-design.md`, `reports/FINAL_REPORT.md`.
 

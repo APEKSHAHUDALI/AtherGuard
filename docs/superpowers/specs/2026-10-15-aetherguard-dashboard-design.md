@@ -1,5 +1,7 @@
 # AetherGuard Live dashboard — design spec
 
+> **Status on 2026-11-30:** Built, then redesigned as the scroll-driven story (merged into main on 29 Nov 2026). Where the code now differs from this document: [drift report](../../egm/2026-11-30_DRIFT_REPORT.md#2026-10-15-aetherguard-dashboard-designmd).
+
 Date: 2026-10-15. Status: approved in conversation ("Yes that's good, add a related landing animation"). No git.
 Replaces the Streamlit dashboard (`src/aetherguard/serve/dashboard.py`) once these views cover it.
 
