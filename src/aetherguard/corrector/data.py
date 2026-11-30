@@ -39,7 +39,7 @@ CELL_COLUMN_MAP = {"chirps_1": "src_chi_acc_1", "chirps_3": "src_chi_acc_3", "we
 
 def calendar_predictors(dates) -> dict[str, np.ndarray]:
     index = pd.DatetimeIndex(dates)
-    angle = 2 * np.pi * (index.dayofyear.to_numpy() - 1) / 365.25
+    angle = 2 * np.pi * (index.day_of_year.to_numpy() - 1) / 365.25
     return {"doy_sin": np.sin(angle), "doy_cos": np.cos(angle), "month": index.month.to_numpy().astype(float)}
 
 

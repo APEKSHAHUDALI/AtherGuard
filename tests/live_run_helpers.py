@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
@@ -214,8 +215,12 @@ def tiny_clim(cells: pd.DataFrame) -> ClimTable:
     return ClimTable(pix, np.full((len(pix), 12, 3), 40.0))
 
 
+POST_RULES = Path(__file__).parent / "fixtures" / "post_rules_v3.json"   # a copy of the derived rules, so no data tree is needed
+
+
 def make_cfg(tmp_path, **overrides) -> dict:
     cfg = copy.deepcopy(live_run.load_run_config())
+    cfg["post_rules"] = str(POST_RULES)
     cfg.pop(live_run.LEAD0_KEY, None)      # which model production runs lead 0 with is not what these tests are about
     cfg.pop("year_round", None)            # nor the per-season treatment (tests/test_live_run_year_round.py hands its own)
     cfg.update(live_dir=str(tmp_path / "live"), report_dir=str(tmp_path / "reports"), replay_dir=str(tmp_path / "replay"),

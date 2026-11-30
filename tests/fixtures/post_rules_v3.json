@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "parameters": {
+    "agreement_min": 0.25,
+    "rain_minimum_mm": {
+      "7": 11.504499244689944
+    },
+    "gated_levels": [
+      "Watch",
+      "Warning",
+      "Emergency"
+    ],
+    "cap": {
+      "Normal": "Normal",
+      "Watch": "Normal",
+      "Warning": "Watch",
+      "Emergency": "Watch"
+    },
+    "hold_window_days": 3,
+    "hold_window_days_by_level": {
+      "Watch": 2,
+      "Warning": 1,
+      "Emergency": 1
+    },
+    "blind_hold_days": 2,
+    "lead_uncertain_bound": "unwidened"
+  },
+  "derivation": {
+    "source": "data/processed/alerts/accuracy_hardening_oof/dev_analysis.json",
+    "agreement": {
+      "agreement_min": 0.25,
+      "flag_only": false,
+      "rule": "A = 0.25 (pre-declared) unless the disagreeing Warning+ alerts are at least as precise (events per alerted cell-day) as the agreeing ones; then the disagreement is reported as a flag only"
+    },
+    "rain_rule": {
+      "form": "acc_7",
+      "percentile": 5.0,
+      "minimum_mm": {
+        "7": 11.504499244689944
+      },
+      "gated_levels": [
+        "Watch",
+        "Warning",
+        "Emergency"
+      ]
+    },
+    "blind_hold": {
+      "blind_hold_days": 2,
+      "lags_meeting_retention": [
+        1,
+        2
+      ],
+      "rule": "H = the largest k in [1, 2, 3] whose retention is at least 0.5 at every level, and at least 1 (pre-declared)"
+    },
+    "hold_window": {
+      "chosen": {
+        "Watch": 2,
+        "Warning": 1,
+        "Emergency": 1
+      },
+      "rule": "per level, the shortest hold window meeting the adoption rule at that level; the combination must meet it at every gated level"
+    },
+    "protocol": {
+      "period": "06-01 to 09-30 of 2007-2017 (train + validation years)",
+      "panels": "data/processed/alerts/accuracy_hardening_oof",
+      "model": "the year-blocked cross-validation models of the v3-live configuration, each scoring the years it did not train on (out-of-fold, the setting the card's thresholds were set in)",
+      "alert_config": "data/processed/alerts/alert_config_v3.json",
+      "universe_cells": 36792,
+      "note": "chosen on development years only; test_2018, the 2023 window, Wayanad 2024 and the live days are not read"
+    },
+    "lead_uncertain_bound": {
+      "source": "data/processed/alerts/accuracy_hardening_oof/forecast_leads.json",
+      "option": "unwidened",
+      "pooled": {
+        "widened": {
+          "exact_agreement": 0.7169222216476185,
+          "forecast_watch_plus_share": 0.5022199453551912
+        },
+        "unwidened": {
+          "exact_agreement": 0.810177434021134,
+          "forecast_watch_plus_share": 0.34774169985002845
+        },
+        "none": {
+          "exact_agreement": 0.7976167774215235,
+          "forecast_watch_plus_share": 0.25964391451621244
+        }
+      },
+      "rule": "higher exact level agreement with the observed-feature level (pooled over leads 1-3); a tie to three decimals goes to the lower forecast Watch+ share (pre-declared)"
+    }
+  }
+}
