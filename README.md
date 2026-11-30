@@ -23,10 +23,6 @@ landslide, today and for the next three days. It is for researchers and disaster
 - **Decided on landslides it never saw.** Each model change passed a rule written before its one held-out look ([results](#results)).
 - **Every alert says why.** A level, a data confidence, the top model inputs and the rain sources side by side.
 
-> [!IMPORTANT]
-> **Research prototype.** Tested on 87 recorded landslides (2018–2025) and never used to warn anyone. Its alert levels were
-> validated on June to September only. Do not use it to issue public warnings.
-
 ## Results
 
 ![The live map on 29 Nov 2026: 36,792 cells scored, Emergency cells in the Nilgiris and the Western Ghats](docs/images/live-map.png)
