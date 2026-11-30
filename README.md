@@ -58,7 +58,7 @@ That last command runs the whole daily chain (ingest, scoring, forecast scenario
 14 passed in 10.42s
 ```
 
-The full suite is `.venv/Scripts/python -m pytest -W error` (about 3,200 tests, offline, no data needed).
+The full suite is `.venv/Scripts/python -m pytest -W error` (3,278 tests, offline, no data needed; 26 minutes on the test laptop).
 
 ## Usage
 
